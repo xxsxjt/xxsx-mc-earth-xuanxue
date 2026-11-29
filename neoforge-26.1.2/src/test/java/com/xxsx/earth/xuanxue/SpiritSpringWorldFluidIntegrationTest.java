@@ -6,6 +6,9 @@ import com.xxsx.earth.core.fluid.FluidCellMixture;
 import com.xxsx.earth.core.fluid.FluidDiffusionSimulator;
 import com.xxsx.earth.core.matter.SubstancePhase;
 import com.xxsx.earth.core.matter.SubstanceRegistry;
+import com.xxsx.earth.core.forging.ForgingCraftEngine;
+import com.xxsx.earth.core.forging.ForgingState;
+import com.xxsx.earth.core.forging.StrikeZone;
 import com.xxsx.earth.core.matter.SubstanceSpec;
 import org.junit.jupiter.api.Test;
 
@@ -78,5 +81,34 @@ class SpiritSpringWorldFluidIntegrationTest {
                 "SpiritCompassItem must inspect live world water composition");
         assertTrue(main.contains("SpiritSpringFluidBlock.registerCoreFluidIntegration()"),
                 "XuanhuanEarth constructor must register SpiritSpringFluidBlock core fluid integration");
+        assertTrue(block.contains("EarthCoreApi.itemSubstances()"),
+                "SpiritSpringFluidBlock must register Xuanxue soluble items & forgeable spirit_iron blanks");
+        assertTrue(block.contains("registerPrecipitate(SOLUTE_SPIRIT_QI"),
+                "SpiritSpringFluidBlock must register thermal evaporation precipitate for spirit_qi");
+    }
+
+    @Test
+    void spiritIronCanBeForgedAndQuenchedInSpiritSpring() {
+        ForgingCraftEngine engine = EarthCoreApi.forgingCraft();
+        ForgingState st = ForgingState.ofAlloy(Map.of("earth_core:iron", 860, SOLUTE_SPIRIT_QI, 140));
+        for (int i = 0; i < 6; i++) {
+            st = engine.heat(st, 1380, 0.35D);
+        }
+        st = engine.strike(st, StrikeZone.SPINE).nextState();
+        st = engine.strike(st, StrikeZone.EDGE).nextState();
+        st = engine.strike(st, StrikeZone.EDGE).nextState();
+        st = engine.strike(st, StrikeZone.TIP).nextState();
+        st = engine.heat(st, 1380, 0.55D);
+
+        SolutionComposition spring = new SolutionComposition("minecraft:water", Map.of(SOLUTE_SPIRIT_QI, 750), 1000, 293);
+        var q = engine.quench(st, spring, false);
+        assertTrue(q.hardened());
+        assertEquals("spirit_spring", q.mediumId());
+        ForgingState tempered = engine.heat(q.nextState(), 760, 0.45D);
+        assertTrue(tempered.tempered());
+
+        var metrics = engine.evaluate(tempered, EarthCoreApi.substances(), EarthCoreApi.matter());
+        assertEquals("spirit_forged", metrics.gradeKey());
+        assertTrue(metrics.qiAffinity() >= 1.8F, "Spirit-iron quenched in Spirit Spring must yield elite Qi affinity");
     }
 }

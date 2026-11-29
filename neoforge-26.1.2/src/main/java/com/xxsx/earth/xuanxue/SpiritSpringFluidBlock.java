@@ -4,7 +4,11 @@ import com.xxsx.earth.core.api.v1.EarthCoreApi;
 import com.xxsx.earth.core.api.v1.FluidMixtureApi;
 import com.xxsx.earth.core.component.SolutionComposition;
 import com.xxsx.earth.core.fluid.FluidCellMixture;
+import com.xxsx.earth.core.matter.ItemSubstanceRegistry;
+import com.xxsx.earth.core.matter.MatterMixture;
 import com.xxsx.earth.core.matter.MiscibilityGroup;
+import com.xxsx.earth.core.matter.SubstanceRegistry;
+import java.util.Map;
 import com.xxsx.earth.core.matter.SubstancePhase;
 import com.xxsx.earth.core.matter.SubstanceSpec;
 import com.xxsx.earth.xuanxue.particle.XuanhuanParticles;
@@ -100,8 +104,35 @@ public class SpiritSpringFluidBlock extends LiquidBlock {
                 0.30D,
                 0x3CE8D4
         ));
+        // Register Xuanxue solid-liquid dissolution, thermal precipitation, and forgeable spirit-iron blanks
+        ItemSubstanceRegistry items = EarthCoreApi.itemSubstances();
+        items.register(new ItemSubstanceRegistry.ItemSubstanceProfile(
+                "earth_xuanxue:spirit_stone_raw",
+                MatterMixture.single(SOLUTE_SPIRIT_QI, SubstancePhase.SOLID, 80_000L, 293),
+                SOLUTE_SPIRIT_QI, 80_000, true, 35, false));
+        items.register(new ItemSubstanceRegistry.ItemSubstanceProfile(
+                "earth_xuanxue:spirit_stone_core",
+                MatterMixture.single(SOLUTE_SPIRIT_QI, SubstancePhase.SOLID, 240_000L, 293),
+                SOLUTE_SPIRIT_QI, 240_000, true, 90, false));
+        items.register(new ItemSubstanceRegistry.ItemSubstanceProfile(
+                "earth_xuanxue:spirit_herb",
+                MatterMixture.single(SOLUTE_SPIRIT_QI, SubstancePhase.SOLID, 35_000L, 293),
+                SOLUTE_SPIRIT_QI, 35_000, false, 0, false));
+        MatterMixture spiritIronMix = new MatterMixture(
+                SubstancePhase.SOLID,
+                Map.of("earth_core:iron", 860_000L, SOLUTE_SPIRIT_QI, 140_000L),
+                293);
+        items.register(new ItemSubstanceRegistry.ItemSubstanceProfile(
+                "earth_xuanxue:spirit_iron_blank",
+                spiritIronMix, null, 0, true, 120, true));
+        items.register(new ItemSubstanceRegistry.ItemSubstanceProfile(
+                "earth_xuanxue:spirit_iron_ingot",
+                spiritIronMix, null, 0, true, 120, true));
+        items.registerPrecipitate(SOLUTE_SPIRIT_QI, "earth_xuanxue:spirit_stone_raw");
+
         EarthCoreApi.fluids().registerImmersionHook((serverLevel, player, pos, sparseCell, effective) -> {
-            int qiPpm = sparseCell.ppmOf(SOLUTE_SPIRIT_QI);
+            int qiPpm = sparseCell.ppmOf(SOLUTE_SPIRIT_QI)
+                    + (int) Math.round(sparseCell.ppmOf(SubstanceRegistry.RESONANT_FLUX) * 1.25D);
             if (qiPpm < MIN_DIFFUSED_IMMERSION_PPM) {
                 return;
             }

@@ -95,6 +95,11 @@ public class SpiritCompassItem extends Item {
             String name = FluidMixtureApi.soluteDisplayName(e.getKey()).getString();
             joiner.add(String.format("%s %.1f%%", name, e.getValue() / 10.0D));
         }
+        if (comp.temperatureK() >= 364) {
+            joiner.add(String.format("%d°C（沸腾浓缩析晶中）", comp.temperatureK() - 273));
+        } else if (comp.temperatureK() >= 325) {
+            joiner.add(String.format("%d°C（受热温升）", comp.temperatureK() - 273));
+        }
         player.sendSystemMessage(Component.translatable(
                 "msg.earth_xuanxue.compass_fluid_reading",
                 joiner.toString()
