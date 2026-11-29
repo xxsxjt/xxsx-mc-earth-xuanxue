@@ -3,6 +3,10 @@ package com.xxsx.earth.xuanxue;
 import com.xxsx.earth.core.api.v1.EarthCoreApi;
 import com.xxsx.earth.core.api.v1.FluidMixtureApi;
 import com.xxsx.earth.core.component.SolutionComposition;
+import com.xxsx.earth.core.fluid.FluidCellMixture;
+import com.xxsx.earth.core.matter.MiscibilityGroup;
+import com.xxsx.earth.core.matter.SubstancePhase;
+import com.xxsx.earth.core.matter.SubstanceSpec;
 import com.xxsx.earth.xuanxue.particle.XuanhuanParticles;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -12,6 +16,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -41,19 +46,26 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * LiquidBlock for Spirit Spring fluid:
- * - Finite bottle charges (3 glass bottles = 1 full source = 1 bucket; never infinite water)
- * - Discrete Qi concentration levels (1=25%, 2=50%, 3=75%, 4=100%)
- * - Miscible diffusion with adjacent minecraft:water via EarthCoreApi.fluids().diffuseStep(...)
- * - Immersion status effects: SPIRIT_SPRING_NOURISH for matching cultivators, QI_OVERLOAD for
- *   non-cultivators or cultivators soaking in over-concentrated spring water.
+ * Standalone high-concentration Spirit Spring fluid block seamlessly bridged to Earth Core's
+ * 3D world fluid mixture field:
+ * - Finite bottle charges (3 glass bottles = 1 full source = 1 bucket; never infinite water).
+ * - When adjacent to minecraft:water (e.g. poured on a beach and touching sea/river), transfers
+ *   spirit_qi solute directly into EarthCoreApi.fluids() without overwriting vanilla water;
+ *   once diluted to <= 25%, converts back to vanilla water carrying all remaining solute so 3D
+ *   diffusion continues cleanly with zero stuck dead blocks.
+ * - Registers a SoluteImmersionHook on earth_core so swimming in diffused ordinary seawater/ponds
+ *   applies continuous concentration-scaled SPIRIT_SPRING_NOURISH or QI_OVERLOAD.
  */
 public class SpiritSpringFluidBlock extends LiquidBlock {
     public static final String SOLUTE_SPIRIT_QI = "earth_xuanxue:spirit_qi";
     public static final int MAX_BOTTLE_CHARGES = 3;
     public static final int MAX_CONCENTRATION = 4;
+    public static final int MIN_DIFFUSED_IMMERSION_PPM = 10_000; // 1.0%
+    public static final int MIN_BOTTLE_PICKUP_PPM = 20_000;      // 2.0%
     public static final IntegerProperty CHARGES = IntegerProperty.create("charges", 1, MAX_BOTTLE_CHARGES);
     public static final IntegerProperty CONCENTRATION = IntegerProperty.create("concentration", 1, MAX_CONCENTRATION);
+
+    private static volatile boolean coreBridgeRegistered = false;
 
     public SpiritSpringFluidBlock(FlowingFluid fluid, Properties properties) {
         super(fluid, properties);
@@ -63,16 +75,61 @@ public class SpiritSpringFluidBlock extends LiquidBlock {
                 .setValue(CONCENTRATION, MAX_CONCENTRATION));
     }
 
+    /**
+     * Registers Spirit Qi in Earth Core's SubstanceRegistry and attaches the world-water
+     * immersion hook so diffused seawater/pond water applies continuous Qi effects.
+     */
+    public static void registerCoreFluidIntegration() {
+        if (coreBridgeRegistered) {
+            return;
+        }
+        coreBridgeRegistered = true;
+        EarthCoreApi.substances().register(new SubstanceSpec(
+                SOLUTE_SPIRIT_QI,
+                "solute.earth_xuanxue.spirit_qi",
+                SubstancePhase.SOLUTE,
+                MiscibilityGroup.AQUEOUS,
+                980.0D,
+                270.0D,
+                385.0D,
+                0.0D,
+                1.25D,
+                0.95D,
+                2.50D,
+                1000,
+                0.30D,
+                0x3CE8D4
+        ));
+        EarthCoreApi.fluids().registerImmersionHook((serverLevel, player, pos, sparseCell, effective) -> {
+            int qiPpm = sparseCell.ppmOf(SOLUTE_SPIRIT_QI);
+            if (qiPpm < MIN_DIFFUSED_IMMERSION_PPM) {
+                return;
+            }
+            int permille = Math.max(10, Math.min(1000, (int) Math.round(qiPpm / 1000.0D)));
+            applyImmersionEffect(player, permille);
+        });
+    }
+
     public static int concentrationFromPermille(int permille) {
         return Math.max(1, Math.min(MAX_CONCENTRATION, Math.round(Math.max(250, permille) / 250.0F)));
     }
 
+    public static int requiredRealmForPermille(int permille) {
+        int clamped = Math.max(0, Math.min(1000, permille));
+        if (clamped < 250) {
+            return 1;
+        }
+        if (clamped < 550) {
+            return 1;
+        }
+        if (clamped < 800) {
+            return 2;
+        }
+        return 3;
+    }
+
     public static int requiredRealmForConcentration(int concentration) {
-        return switch (Math.max(1, Math.min(MAX_CONCENTRATION, concentration))) {
-            case 1, 2 -> 1;
-            case 3 -> 2;
-            default -> 3;
-        };
+        return requiredRealmForPermille(Math.max(1, Math.min(MAX_CONCENTRATION, concentration)) * 250);
     }
 
     @Override
@@ -90,7 +147,7 @@ public class SpiritSpringFluidBlock extends LiquidBlock {
     protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
         super.onPlace(state, level, pos, oldState, movedByPiston);
         if (!level.isClientSide() && state.getValue(LEVEL) == 0) {
-            level.scheduleTick(pos, this, 12);
+            level.scheduleTick(pos, this, 10);
         }
     }
 
@@ -99,7 +156,7 @@ public class SpiritSpringFluidBlock extends LiquidBlock {
                                    @Nullable Orientation orientation, boolean movedByPiston) {
         super.neighborChanged(state, level, pos, neighborBlock, orientation, movedByPiston);
         if (!level.isClientSide() && state.getValue(LEVEL) == 0) {
-            level.scheduleTick(pos, this, 12);
+            level.scheduleTick(pos, this, 10);
         }
     }
 
@@ -120,38 +177,41 @@ public class SpiritSpringFluidBlock extends LiquidBlock {
             return;
         }
         int myConc = state.getValue(CONCENTRATION);
-        if (myConc <= 1) {
-            return;
-        }
-        for (Direction dir : Direction.Plane.HORIZONTAL) {
+        // Check all 6 directions for adjacent vanilla water or other Spirit Spring source blocks
+        for (Direction dir : Direction.values()) {
             BlockPos nPos = pos.relative(dir);
             BlockState nState = level.getBlockState(nPos);
-            if (nState.is(Blocks.WATER)) {
-                FluidMixtureApi.DiffusionStep step = EarthCoreApi.fluids().diffuseStep(myConc, 0, MAX_CONCENTRATION);
-                if (step.changed() && step.nextA() >= 1) {
-                    level.setBlock(pos, state.setValue(CONCENTRATION, step.nextA()), Block.UPDATE_ALL);
-                    if (nState.getFluidState().isSource() && step.nextB() >= 1) {
-                        level.setBlock(nPos, this.defaultBlockState()
-                                .setValue(LEVEL, 0)
-                                .setValue(CHARGES, MAX_BOTTLE_CHARGES)
-                                .setValue(CONCENTRATION, step.nextB()), Block.UPDATE_ALL);
-                        level.scheduleTick(nPos, this, 18);
+            if (!(nState.getBlock() instanceof SpiritSpringFluidBlock)
+                    && nState.getFluidState().is(FluidTags.WATER)) {
+                // Transfer 250,000 ppm (25%) directly into Earth Core's 3D world fluid field on the water block
+                int transferPpm = 250_000;
+                int remainingConc = myConc - 1;
+                EarthCoreApi.fluids().injectSolute(level, nPos, SOLUTE_SPIRIT_QI, transferPpm, 295);
+
+                if (remainingConc <= 1) {
+                    // Seamlessly hand off remaining solute to vanilla water so 3D diffusion continues cleanly
+                    int remainingPpm = Math.max(0, remainingConc) * 250_000;
+                    level.setBlock(pos, Blocks.WATER.defaultBlockState(), Block.UPDATE_ALL);
+                    if (remainingPpm > 0) {
+                        EarthCoreApi.fluids().injectSolute(level, pos, SOLUTE_SPIRIT_QI, remainingPpm, 295);
                     }
-                    level.scheduleTick(pos, this, 18);
-                    level.sendParticles(XuanhuanParticles.QI_MOTE.get(),
-                            (pos.getX() + nPos.getX()) * 0.5D + 0.5D, pos.getY() + 0.85D,
-                            (pos.getZ() + nPos.getZ()) * 0.5D + 0.5D,
-                            4, 0.2D, 0.1D, 0.2D, 0.015D);
-                    return;
+                } else {
+                    level.setBlock(pos, state.setValue(CONCENTRATION, remainingConc), Block.UPDATE_ALL);
+                    level.scheduleTick(pos, this, 12);
                 }
+                level.sendParticles(XuanhuanParticles.QI_MOTE.get(),
+                        (pos.getX() + nPos.getX()) * 0.5D + 0.5D, pos.getY() + 0.85D,
+                        (pos.getZ() + nPos.getZ()) * 0.5D + 0.5D,
+                        5, 0.2D, 0.1D, 0.2D, 0.015D);
+                return;
             } else if (nState.getBlock() instanceof SpiritSpringFluidBlock && nState.getValue(LEVEL) == 0) {
                 int nConc = nState.getValue(CONCENTRATION);
                 FluidMixtureApi.DiffusionStep step = EarthCoreApi.fluids().diffuseStep(myConc, nConc, MAX_CONCENTRATION);
                 if (step.changed() && step.nextA() >= 1 && step.nextB() >= 1) {
                     level.setBlock(pos, state.setValue(CONCENTRATION, step.nextA()), Block.UPDATE_ALL);
                     level.setBlock(nPos, nState.setValue(CONCENTRATION, step.nextB()), Block.UPDATE_ALL);
-                    level.scheduleTick(pos, this, 18);
-                    level.scheduleTick(nPos, this, 18);
+                    level.scheduleTick(pos, this, 14);
+                    level.scheduleTick(nPos, this, 14);
                     return;
                 }
             }
@@ -162,50 +222,59 @@ public class SpiritSpringFluidBlock extends LiquidBlock {
     protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity,
                                 InsideBlockEffectApplier effectApplier, boolean intersects) {
         super.entityInside(state, level, pos, entity, effectApplier, intersects);
-        if (level.isClientSide() || !(entity instanceof LivingEntity living)) {
+        if (level.isClientSide() || !(entity instanceof Player player)) {
             return;
         }
-        if (living.tickCount % 15 != 0) {
+        if (player.tickCount % 15 != 0) {
             return;
         }
         int conc = state.getValue(CONCENTRATION);
-        int concPct = conc * 25;
-        if (living instanceof Player player) {
-            if (player.isCreative() || player.isSpectator()) {
-                player.addEffect(new MobEffectInstance(
-                        XuanhuanEarth.SPIRIT_SPRING_NOURISH, 80, Math.max(0, conc - 1), true, false, true));
+        applyImmersionEffect(player, conc * 250);
+    }
+
+    public static void applyImmersionEffect(Player player, int permille) {
+        int clamped = Math.max(10, Math.min(1000, permille));
+        String pctText = String.format("%.1f", clamped / 10.0D);
+        int ampNourish = Math.max(0, Math.min(3, (clamped - 1) / 250));
+
+        if (player.isCreative() || player.isSpectator()) {
+            player.addEffect(new MobEffectInstance(
+                    XuanhuanEarth.SPIRIT_SPRING_NOURISH, 80, ampNourish, true, false, true));
+            return;
+        }
+        int realm = ArcanaPower.getRealm(player);
+        int cultLevel = ArcanaPower.getCultivationLevel(player);
+        int effectiveStage = Math.max(realm, cultLevel >= 1 ? 1 : 0);
+        int required = requiredRealmForPermille(clamped);
+
+        if (effectiveStage <= 0) {
+            if (clamped < 100) {
+                // Very dilute (< 10%) trace spiritual water: gentle tingling without harsh overload
                 return;
             }
-            int realm = ArcanaPower.getRealm(player);
-            int cultLevel = ArcanaPower.getCultivationLevel(player);
-            int effectiveStage = Math.max(realm, cultLevel >= 1 ? 1 : 0);
-            int required = requiredRealmForConcentration(conc);
-
-            if (effectiveStage <= 0) {
-                int amp = Math.max(0, conc - 1);
-                player.addEffect(new MobEffectInstance(XuanhuanEarth.QI_OVERLOAD, 100, amp, false, true, true));
-                if (player.tickCount % 60 == 0) {
-                    if (player instanceof ServerPlayer sp) sp.sendSystemMessage(Component.translatable(
-                            "msg.earth_xuanxue.spirit_spring_mortal_overload", concPct
-                    ).withStyle(ChatFormatting.RED), true);
-                }
-            } else if (effectiveStage < required) {
-                int amp = Math.max(0, required - effectiveStage);
-                player.addEffect(new MobEffectInstance(XuanhuanEarth.QI_OVERLOAD, 100, amp, false, true, true));
-                if (player.tickCount % 60 == 0) {
-                    if (player instanceof ServerPlayer sp) sp.sendSystemMessage(Component.translatable(
-                            "msg.earth_xuanxue.spirit_spring_too_concentrated", concPct, required
-                    ).withStyle(ChatFormatting.LIGHT_PURPLE), true);
-                }
-            } else {
-                player.removeEffect(XuanhuanEarth.QI_OVERLOAD);
-                player.addEffect(new MobEffectInstance(
-                        XuanhuanEarth.SPIRIT_SPRING_NOURISH, 90, Math.max(0, conc - 1), true, false, true));
-                if (player.tickCount % 75 == 0) {
-                    if (player instanceof ServerPlayer sp) sp.sendSystemMessage(Component.translatable(
-                            "msg.earth_xuanxue.spirit_spring_nourish", concPct
-                    ).withStyle(ChatFormatting.AQUA), true);
-                }
+            int amp = Math.max(0, Math.min(3, clamped / 280));
+            player.addEffect(new MobEffectInstance(XuanhuanEarth.QI_OVERLOAD, 100, amp, false, true, true));
+            if (player.tickCount % 60 == 0 && player instanceof ServerPlayer sp) {
+                sp.sendSystemMessage(Component.translatable(
+                        "msg.earth_xuanxue.spirit_spring_mortal_overload", pctText
+                ).withStyle(ChatFormatting.RED), true);
+            }
+        } else if (effectiveStage < required) {
+            int amp = Math.max(0, required - effectiveStage);
+            player.addEffect(new MobEffectInstance(XuanhuanEarth.QI_OVERLOAD, 100, amp, false, true, true));
+            if (player.tickCount % 60 == 0 && player instanceof ServerPlayer sp) {
+                sp.sendSystemMessage(Component.translatable(
+                        "msg.earth_xuanxue.spirit_spring_too_concentrated", pctText, required
+                ).withStyle(ChatFormatting.LIGHT_PURPLE), true);
+            }
+        } else {
+            player.removeEffect(XuanhuanEarth.QI_OVERLOAD);
+            player.addEffect(new MobEffectInstance(
+                    XuanhuanEarth.SPIRIT_SPRING_NOURISH, 90, ampNourish, true, false, true));
+            if (player.tickCount % 75 == 0 && player instanceof ServerPlayer sp) {
+                sp.sendSystemMessage(Component.translatable(
+                        "msg.earth_xuanxue.spirit_spring_nourish", pctText
+                ).withStyle(ChatFormatting.AQUA), true);
             }
         }
     }
@@ -249,33 +318,55 @@ public class SpiritSpringFluidBlock extends LiquidBlock {
         }
         BlockPos pos = hit.getBlockPos();
         BlockState state = level.getBlockState(pos);
-        if (!(state.getBlock() instanceof SpiritSpringFluidBlock) || state.getValue(LEVEL) != 0) {
-            return;
-        }
         if (!level.mayInteract(player, pos)) {
             return;
         }
         InteractionHand hand = event.getHand();
-        if (!level.isClientSide()) {
-            int charges = state.getValue(CHARGES);
-            int conc = state.getValue(CONCENTRATION);
-            if (charges <= 1) {
-                level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
-            } else {
-                level.setBlock(pos, state.setValue(CHARGES, charges - 1), Block.UPDATE_ALL);
+
+        // Case 1: Standalone SpiritSpringFluidBlock source
+        if (state.getBlock() instanceof SpiritSpringFluidBlock && state.getValue(LEVEL) == 0) {
+            if (!level.isClientSide()) {
+                int charges = state.getValue(CHARGES);
+                int conc = state.getValue(CONCENTRATION);
+                if (charges <= 1) {
+                    level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+                } else {
+                    level.setBlock(pos, state.setValue(CHARGES, charges - 1), Block.UPDATE_ALL);
+                }
+                level.playSound(null, pos, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 1.12F);
+                ItemStack filled = new ItemStack(XuanhuanEarth.SPIRIT_SPRING_BOTTLE.get());
+                EarthCoreApi.fluids().writeComposition(filled, SolutionComposition.singleSolute(
+                        "minecraft:water", SOLUTE_SPIRIT_QI, conc * 250, 333, 295));
+                ItemStack result = ItemUtils.createFilledResult(stack, player, filled);
+                player.setItemInHand(hand, result);
+                if (level instanceof ServerLevel serverLevel) {
+                    serverLevel.sendParticles(XuanhuanParticles.QI_MOTE.get(),
+                            pos.getX() + 0.5D, pos.getY() + 0.85D, pos.getZ() + 0.5D, 5, 0.2D, 0.15D, 0.2D, 0.02D);
+                }
             }
-            level.playSound(null, pos, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 1.12F);
-            ItemStack filled = new ItemStack(XuanhuanEarth.SPIRIT_SPRING_BOTTLE.get());
-            EarthCoreApi.fluids().writeComposition(filled, SolutionComposition.singleSolute(
-                    "minecraft:water", SOLUTE_SPIRIT_QI, conc * 250, 333, 295));
-            ItemStack result = ItemUtils.createFilledResult(stack, player, filled);
-            player.setItemInHand(hand, result);
+            event.setCanceled(true);
+            event.setCancellationResult(InteractionResult.SUCCESS);
+            return;
+        }
+
+        // Case 2: Ordinary water block containing diffused Spirit Qi (>= 2.0%) from Earth Core fluid field
+        if (state.is(Blocks.WATER) && state.getFluidState().isSource()) {
             if (level instanceof ServerLevel serverLevel) {
+                int qiPpm = EarthCoreApi.fluids().solutePpmAt(serverLevel, pos, SOLUTE_SPIRIT_QI);
+                if (qiPpm < MIN_BOTTLE_PICKUP_PPM) {
+                    return; // Let earth_core or vanilla handle weak trace water
+                }
+                SolutionComposition extracted = EarthCoreApi.fluids().extractWorldSolutes(serverLevel, pos, 333);
+                ItemStack filled = new ItemStack(XuanhuanEarth.SPIRIT_SPRING_BOTTLE.get());
+                EarthCoreApi.fluids().writeComposition(filled, extracted);
+                level.playSound(null, pos, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 1.12F);
+                ItemStack result = ItemUtils.createFilledResult(stack, player, filled);
+                player.setItemInHand(hand, result);
                 serverLevel.sendParticles(XuanhuanParticles.QI_MOTE.get(),
                         pos.getX() + 0.5D, pos.getY() + 0.85D, pos.getZ() + 0.5D, 5, 0.2D, 0.15D, 0.2D, 0.02D);
+                event.setCanceled(true);
+                event.setCancellationResult(InteractionResult.SUCCESS);
             }
         }
-        event.setCanceled(true);
-        event.setCancellationResult(InteractionResult.SUCCESS);
     }
 }

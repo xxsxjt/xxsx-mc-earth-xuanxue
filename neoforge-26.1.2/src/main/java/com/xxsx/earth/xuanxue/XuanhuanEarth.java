@@ -462,6 +462,7 @@ public class XuanhuanEarth {
         NeoForge.EVENT_BUS.addListener(ArcanaPassiveEffects::onBreathe);
         NeoForge.EVENT_BUS.addListener(XuanhuanSettlementCatalog::register);
         NeoForge.EVENT_BUS.addListener(SpellGraphLoader::register);
+        SpiritSpringFluidBlock.registerCoreFluidIntegration();
         NeoForge.EVENT_BUS.addListener(SpiritSpringFluidBlock::onGlassBottleUse);
         modBus.addListener(this::registerCreativeTab);
         if (FMLEnvironment.getDist() == Dist.CLIENT) {

@@ -995,11 +995,14 @@
   "effect.earth_xuanxue.qi_overload": "Qi Overload",
   "block.earth_xuanxue.spirit_herb_plant": "Wild Spirit Herb",
   "solute.earth_xuanxue.spirit_qi": "Spirit Qi Essence",
-  "msg.earth_xuanxue.spirit_spring_mortal_overload": "Unawakened meridians cannot withstand %d%% Spirit Spring! Learn Qi Guiding or dilute with water.",
-  "msg.earth_xuanxue.spirit_spring_too_concentrated": "Spirit Spring concentration (%d%%) exceeds realm tolerance (Realm %d)! Dilute with water.",
-  "msg.earth_xuanxue.spirit_spring_nourish": "Spirit Spring Nourishment (%d%%): Qi recovery & cultivation speed boosted.",
+  "msg.earth_xuanxue.spirit_spring_mortal_overload": "Unopened meridians cannot bear %s%% Spirit Qi! Learn Qi Guiding or dilute in water first",
+  "msg.earth_xuanxue.spirit_spring_too_concentrated": "Spirit Qi too concentrated (%s%%, requires Realm %d)! Dilute with water first",
+  "msg.earth_xuanxue.spirit_spring_nourish": "Spirit Spring Nourishment (%s%%): Qi recovery & cultivation boosted",
   "tooltip.earth_xuanxue.forging_profile": "Material Profile: %s · Qi Affinity x%s · Atk %s",
   "msg.earth_xuanxue.spirit_spring_bottle_diluted": "Diluted Spirit Spring bottle in water cauldron: %s%% -> %s%%",
   "msg.earth_xuanxue.spirit_spring_bottle_drink": "Drank %s%% Spirit Spring water (+%s Qi, Spirit Spring Nourishment)",
-  "msg.earth_xuanxue.spirit_spring_bottle_overload": "Drinking %s%% Spirit Spring triggered Qi Overload! Dilute in a water cauldron first."
+  "msg.earth_xuanxue.spirit_spring_bottle_overload": "Drinking %s%% Spirit Spring triggered Qi Overload! Dilute in a water cauldron first.",
+  "msg.earth_xuanxue.spirit_spring_injected_water": "Injected %s%% Spirit Spring into water; diffusing cell-by-cell in 3D",
+  "msg.earth_xuanxue.compass_fluid_reading": "[Water Solutes] %s",
+  "msg.earth_xuanxue.compass_fluid_pure": "[Water Solutes] Pure freshwater (no solutes detected)"
 }

@@ -53,7 +53,7 @@ class SettlementWorldgenSignSafetyTest {
 
         String buildGradle = Files.readString(Path.of("build.gradle"));
         String modsToml = Files.readString(Path.of("src/main/resources/META-INF/neoforge.mods.toml"));
-        assertTrue(buildGradle.contains("version = '0.9.5'"), "build.gradle must be 0.9.5");
-        assertTrue(modsToml.contains("version=\"0.9.5\""), "neoforge.mods.toml must match 0.9.5");
+        assertTrue(buildGradle.contains("version = '0.9.6'"), "build.gradle must be 0.9.6");
+        assertTrue(modsToml.contains("version=\"0.9.6\""), "neoforge.mods.toml must match 0.9.6");
     }
 }
