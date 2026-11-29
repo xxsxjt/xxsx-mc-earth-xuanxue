@@ -1,37 +1,34 @@
 package com.xxsx.earth.xuanxue.settlement;
 
 import com.mojang.serialization.Codec;
-import com.xxsx.earth.xuanxue.TalismanComponent;
 import com.xxsx.earth.core.api.v1.EarthCoreApi;
 import com.xxsx.earth.xuanxue.XuanhuanEarth;
 import com.xxsx.earth.xuanxue.entity.ContractableSpiritBeastEntity;
 import com.xxsx.earth.xuanxue.entity.CultivationSettlerEntity;
-import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.level.block.entity.SignBlockEntity;
-import net.minecraft.world.level.block.entity.SignText;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
-import java.util.ArrayList;
-import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.Container;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
+import net.minecraft.world.RandomizableContainer;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+import net.minecraft.world.level.storage.loot.LootTable;
 
-import java.util.Optional;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Generates one xuanhuan settlement.
@@ -43,6 +40,16 @@ import java.util.Optional;
  */
 public final class XuanhuanSettlementFeature extends Feature<NoneFeatureConfiguration> {
     private static final int FLAGS = 2;
+    private static final ResourceKey<LootTable> LOOT_VILLAGE_SUPPLY =
+            ResourceKey.create(Registries.LOOT_TABLE, XuanhuanEarth.id("chests/village_supply"));
+    private static final ResourceKey<LootTable> LOOT_MARKET_STALL =
+            ResourceKey.create(Registries.LOOT_TABLE, XuanhuanEarth.id("chests/market_stall"));
+    private static final ResourceKey<LootTable> LOOT_WORKSHOP_CACHE =
+            ResourceKey.create(Registries.LOOT_TABLE, XuanhuanEarth.id("chests/workshop_cache"));
+    private static final ResourceKey<LootTable> LOOT_SHRINE_OFFERING =
+            ResourceKey.create(Registries.LOOT_TABLE, XuanhuanEarth.id("chests/shrine_offering"));
+    private static final ResourceKey<LootTable> LOOT_KEEPER_CAMP =
+            ResourceKey.create(Registries.LOOT_TABLE, XuanhuanEarth.id("chests/keeper_camp"));
     private final Type type;
 
     public XuanhuanSettlementFeature(Codec<NoneFeatureConfiguration> codec, Type type) {
@@ -81,8 +88,8 @@ public final class XuanhuanSettlementFeature extends Feature<NoneFeatureConfigur
             case SPIRIT_BEAST_KEEPER_CAMP -> buildKeeperCamp(level, center, radius, palette, layout, random);
         }
 
-        // Place authentic settlement signpost + optional Waystones compat (no artificial anchor block)
-        BlockPos markerPos = placeSettlementSignpostAndCompat(level, center, radius, type);
+        // Resolve a settlement anchor with optional Waystones compatibility.
+        BlockPos markerPos = placeSettlementSignpostAndCompat(level, center, radius);
         spawnSettlementResidents(level, markerPos, type, spawnOffsets(layout), random);
         return true;
     }
@@ -219,18 +226,11 @@ public final class XuanhuanSettlementFeature extends Feature<NoneFeatureConfigur
         switch (layout) {
             case CROSS -> {
                 SettlementStyle.hut(level, center.offset(-4, 0, -3), palette, 2, 3, true);
-                stock(level, center.offset(-4, 0, -4),
-                        new ItemStack(XuanhuanEarth.SPIRIT_HERB.get(), 3 + random.nextInt(4)),
-                        new ItemStack(XuanhuanEarth.QI_RECOVERY_PILL.get(), 1 + random.nextInt(2)),
-                        new ItemStack(XuanhuanEarth.GRAINFAST_PILL.get(), 1 + random.nextInt(2)),
-                        new ItemStack(XuanhuanEarth.BASIC_TALISMAN.get(), 2),
-                        new ItemStack(XuanhuanEarth.SPIRIT_CRYSTAL_SHARD.get(), 3 + random.nextInt(4)));
+                assignLootContainer(level, center.offset(-4, 0, -4), Blocks.BARREL.defaultBlockState(),
+                        LOOT_VILLAGE_SUPPLY, random);
                 SettlementStyle.hut(level, center.offset(4, 0, -3), palette, 2, 3, true);
-                stock(level, center.offset(4, 0, -4),
-                        new ItemStack(XuanhuanEarth.CULTIVATION_JOURNAL.get(), 1),
-                        new ItemStack(XuanhuanEarth.QI_GUIDING_MANUAL.get(), 1),
-                        new ItemStack(XuanhuanEarth.SPIRIT_SPRING_BOTTLE.get(), 2 + random.nextInt(3)),
-                        new ItemStack(XuanhuanEarth.SPIRIT_GRASS.get(), 6 + random.nextInt(6)));
+                assignLootContainer(level, center.offset(4, 0, -4), Blocks.BARREL.defaultBlockState(),
+                        LOOT_VILLAGE_SUPPLY, random);
                 SettlementStyle.hut(level, center.offset(-4, 0, 3), palette, 2, 3, true);
                 SettlementStyle.hut(level, center.offset(4, 0, 3), palette, 2, 3, true);
             }
@@ -239,22 +239,13 @@ public final class XuanhuanSettlementFeature extends Feature<NoneFeatureConfigur
                     SettlementStyle.hut(level, center.offset(i * 5, 0, -4), palette, 2, 3, true);
                     SettlementStyle.hut(level, center.offset(i * 5, 0, 4), palette, 2, 3, true);
                 }
-                stock(level, center.offset(0, 0, -5),
-                        new ItemStack(XuanhuanEarth.CULTIVATION_JOURNAL.get(), 1),
-                        new ItemStack(XuanhuanEarth.QI_RECOVERY_PILL.get(), 2),
-                        new ItemStack(XuanhuanEarth.GRAINFAST_PILL.get(), 2),
-                        new ItemStack(XuanhuanEarth.BASIC_TALISMAN.get(), 2),
-                        new ItemStack(XuanhuanEarth.SPIRIT_CRYSTAL_SHARD.get(), 4));
+                assignLootContainer(level, center.offset(0, 0, -5), Blocks.BARREL.defaultBlockState(),
+                        LOOT_VILLAGE_SUPPLY, random);
             }
             case HALL -> {
                 SettlementStyle.hut(level, center.offset(0, 0, -4), palette, 4, 4, true);
-                stock(level, center.offset(0, 0, -6),
-                        new ItemStack(XuanhuanEarth.CULTIVATION_JOURNAL.get(), 1),
-                        new ItemStack(XuanhuanEarth.QI_GUIDING_MANUAL.get(), 1),
-                        new ItemStack(XuanhuanEarth.QI_RECOVERY_PILL.get(), 2),
-                        new ItemStack(XuanhuanEarth.GRAINFAST_PILL.get(), 2),
-                        new ItemStack(XuanhuanEarth.BASIC_TALISMAN.get(), 2),
-                        new ItemStack(XuanhuanEarth.SPIRIT_CRYSTAL_SHARD.get(), 5));
+                assignLootContainer(level, center.offset(0, 0, -6), Blocks.BARREL.defaultBlockState(),
+                        LOOT_VILLAGE_SUPPLY, random);
                 SettlementStyle.hut(level, center.offset(-5, 0, 3), palette, 2, 3, true);
                 SettlementStyle.hut(level, center.offset(5, 0, 3), palette, 2, 3, true);
             }
@@ -264,12 +255,8 @@ public final class XuanhuanSettlementFeature extends Feature<NoneFeatureConfigur
                     SettlementStyle.hut(level, center.offset((int) Math.round(Math.cos(angle) * 5), 0,
                             (int) Math.round(Math.sin(angle) * 5)), palette, 2, 3, true);
                 }
-                stock(level, center.offset(5, 0, 0),
-                        new ItemStack(XuanhuanEarth.CULTIVATION_JOURNAL.get(), 1),
-                        new ItemStack(XuanhuanEarth.QI_RECOVERY_PILL.get(), 2),
-                        new ItemStack(XuanhuanEarth.GRAINFAST_PILL.get(), 2),
-                        new ItemStack(XuanhuanEarth.BASIC_TALISMAN.get(), 2),
-                        new ItemStack(XuanhuanEarth.SPIRIT_CRYSTAL_SHARD.get(), 4));
+                assignLootContainer(level, center.offset(5, 0, 0), Blocks.BARREL.defaultBlockState(),
+                        LOOT_VILLAGE_SUPPLY, random);
             }
         }
         terrace(level, center.offset(-radius, 0, -radius + 1), palette);
@@ -338,12 +325,8 @@ public final class XuanhuanSettlementFeature extends Feature<NoneFeatureConfigur
             }
         }
         SettlementStyle.hut(level, center.offset(0, 0, -radius + 3), palette, 2, 3, true);
-        stock(level, center.offset(0, 0, -radius + 3),
-                new ItemStack(XuanhuanEarth.SPIRIT_CRYSTAL_SHARD.get(), 6),
-                new ItemStack(XuanhuanEarth.SPIRIT_SPRING_BOTTLE.get(), 4),
-                new ItemStack(XuanhuanEarth.QI_RECOVERY_PILL.get(), 2),
-                new ItemStack(XuanhuanEarth.BASIC_TALISMAN.get(), 2),
-                new ItemStack(XuanhuanEarth.CULTIVATION_JOURNAL.get(), 1));
+        assignLootContainer(level, center.offset(0, 0, -radius + 3), Blocks.BARREL.defaultBlockState(),
+                LOOT_SHRINE_OFFERING, random);
         SettlementStyle.plantBed(level, center.offset(-radius + 2, 0, radius - 2), 2, palette);
         SettlementStyle.lanternRing(level, center, radius - 1, palette);
         scatterProps(level, center, radius - 1, random);
@@ -374,12 +357,8 @@ public final class XuanhuanSettlementFeature extends Feature<NoneFeatureConfigur
         SettlementStyle.hut(level, center.offset(radius - 3, 0, -radius + 3), palette, 2, 3, true);
         level.setBlock(center.offset(-radius + 3, 0, -radius + 3),
                 XuanhuanEarth.ALCHEMY_FURNACE.get().defaultBlockState(), FLAGS);
-        stock(level, center.offset(radius - 3, 0, -radius + 3),
-                new ItemStack(XuanhuanEarth.SPIRIT_GRASS.get(), 16),
-                new ItemStack(XuanhuanEarth.SPIRIT_HERB.get(), 6),
-                new ItemStack(XuanhuanEarth.SPIRIT_BEAST_SEAL.get(), 2),
-                new ItemStack(XuanhuanEarth.GRAINFAST_PILL.get(), 2),
-                new ItemStack(XuanhuanEarth.SPIRIT_CRYSTAL_SHARD.get(), 4));
+        assignLootContainer(level, center.offset(radius - 3, 0, -radius + 3), Blocks.BARREL.defaultBlockState(),
+                LOOT_KEEPER_CAMP, random);
         SettlementStyle.lanternRing(level, center, radius - 1, palette);
         scatterProps(level, center, radius - 1, random);
     }
@@ -466,35 +445,13 @@ public final class XuanhuanSettlementFeature extends Feature<NoneFeatureConfigur
             }
         }
         level.setBlock(pos.offset(0, 2, 0), palette.light(), FLAGS);
-        level.setBlock(pos.offset(0, 0, 1), Blocks.BARREL.defaultBlockState(), FLAGS);
-        stock(level, pos.offset(0, 0, 1),
-                randomTradeStack(random),
-                randomTradeStack(random),
-                randomTradeStack(random));
-        if (random.nextBoolean()) {
-            level.setBlock(pos.offset(-1, 0, 0), Blocks.CHEST.defaultBlockState(), FLAGS);
-            stock(level, pos.offset(-1, 0, 0),
-                    randomTradeStack(random),
-                    randomTradeStack(random),
-                    new ItemStack(XuanhuanEarth.SPIRIT_CRYSTAL_SHARD.get(), 2 + random.nextInt(4)));
-        }
-    }
 
-    private static ItemStack randomTradeStack(RandomSource random) {
-        return switch (random.nextInt(12)) {
-            case 0 -> new ItemStack(XuanhuanEarth.TALISMAN_PAPER.get(), 4 + random.nextInt(8));
-            case 1 -> new ItemStack(XuanhuanEarth.CINNABAR_SPIRIT_INK.get(), 2 + random.nextInt(5));
-            case 2 -> new ItemStack(XuanhuanEarth.SPIRIT_GRASS.get(), 4 + random.nextInt(10));
-            case 3 -> new ItemStack(XuanhuanEarth.SPIRIT_CRYSTAL_SHARD.get(), 2 + random.nextInt(5));
-            case 4 -> new ItemStack(Items.EMERALD, 1 + random.nextInt(4));
-            case 5 -> new ItemStack(XuanhuanEarth.SPIRIT_HERB.get(), 2 + random.nextInt(5));
-            case 6 -> new ItemStack(XuanhuanEarth.QI_RECOVERY_PILL.get(), 1 + random.nextInt(2));
-            case 7 -> new ItemStack(XuanhuanEarth.NOURISH_QI_PILL.get(), 1 + random.nextInt(2));
-            case 8 -> new ItemStack(XuanhuanEarth.GRAINFAST_PILL.get(), 1 + random.nextInt(2));
-            case 9 -> new ItemStack(XuanhuanEarth.BASIC_TALISMAN.get(), 1 + random.nextInt(3));
-            case 10 -> new ItemStack(XuanhuanEarth.SPIRIT_STONE_RAW.get(), 1 + random.nextInt(3));
-            default -> new ItemStack(XuanhuanEarth.SPIRIT_SPRING_BOTTLE.get(), 1 + random.nextInt(3));
-        };
+        assignLootContainer(level, pos.offset(0, 0, 1), Blocks.BARREL.defaultBlockState(),
+                LOOT_MARKET_STALL, random);
+        if (random.nextBoolean()) {
+            assignLootContainer(level, pos.offset(-1, 0, 0), Blocks.CHEST.defaultBlockState(),
+                    LOOT_MARKET_STALL, random);
+        }
     }
 
     private static void campfire(WorldGenLevel level, BlockPos pos) {
@@ -529,7 +486,6 @@ public final class XuanhuanSettlementFeature extends Feature<NoneFeatureConfigur
                 level.setBlock(center.offset(x, 1, z), palette.light(), FLAGS);
             }
         }
-        level.setBlock(center.offset(0, 0, 2), XuanhuanEarth.SPIRIT_VEIN_NODE.get().defaultBlockState(), FLAGS);
     }
 
     private static void terrace(WorldGenLevel level, BlockPos pos, SettlementStyle.Palette palette) {
@@ -565,13 +521,9 @@ public final class XuanhuanSettlementFeature extends Feature<NoneFeatureConfigur
             default -> formalArray(level, pos.offset(0, 0, 0));
         }
         level.setBlock(pos.offset(-1, 0, 0), Blocks.CRAFTING_TABLE.defaultBlockState(), FLAGS);
-        level.setBlock(pos.offset(1, 0, 0), Blocks.BARREL.defaultBlockState(), FLAGS);
-        stock(level, pos.offset(1, 0, 0),
-                randomTradeStack(random),
-                randomTradeStack(random),
-                new ItemStack(XuanhuanEarth.CULTIVATION_JOURNAL.get(), 1),
-                new ItemStack(XuanhuanEarth.BASIC_TALISMAN.get(), 2),
-                new ItemStack(XuanhuanEarth.SPIRIT_CRYSTAL_SHARD.get(), 3 + random.nextInt(4)));
+
+        assignLootContainer(level, pos.offset(1, 0, 0), Blocks.BARREL.defaultBlockState(),
+                LOOT_WORKSHOP_CACHE, random);
     }
 
     /**
@@ -607,13 +559,9 @@ public final class XuanhuanSettlementFeature extends Feature<NoneFeatureConfigur
     private static void tradePost(WorldGenLevel level, BlockPos pos, SettlementStyle.Palette palette,
                                   RandomSource random) {
         SettlementStyle.hut(level, pos, palette, 2, 3, true);
-        level.setBlock(pos.offset(0, 0, 0), Blocks.BARREL.defaultBlockState(), FLAGS);
-        stock(level, pos.offset(0, 0, 0),
-                randomTradeStack(random),
-                randomTradeStack(random),
-                new ItemStack(XuanhuanEarth.QI_GUIDING_MANUAL.get(), 1),
-                new ItemStack(XuanhuanEarth.QI_RECOVERY_PILL.get(), 2),
-                new ItemStack(XuanhuanEarth.BASIC_TALISMAN.get(), 2));
+
+        assignLootContainer(level, pos.offset(0, 0, 0), Blocks.BARREL.defaultBlockState(),
+                LOOT_MARKET_STALL, random);
         placeBoard(level, pos.offset(0, 1, -1));
     }
 
@@ -634,44 +582,19 @@ public final class XuanhuanSettlementFeature extends Feature<NoneFeatureConfigur
                 case 3 -> SettlementStyle.placeIfAir(level, pos, Blocks.LECTERN);
                 default -> {
                     if (level.isEmptyBlock(pos)) {
-                        level.setBlock(pos, Blocks.BARREL.defaultBlockState(), FLAGS);
-                        stock(level, pos, randomTradeStack(random), randomTradeStack(random));
+                        assignLootContainer(level, pos, Blocks.BARREL.defaultBlockState(),
+                                LOOT_MARKET_STALL, random);
                     }
                 }
             }
         }
     }
 
-    private static void stock(WorldGenLevel level, BlockPos pos, ItemStack... items) {
-        Container container;
-        if (level.getBlockEntity(pos) instanceof Container existing) {
-            container = existing;
-        } else {
-            level.setBlock(pos, Blocks.BARREL.defaultBlockState(), FLAGS);
-            if (!(level.getBlockEntity(pos) instanceof Container placedContainer)) {
-                return;
-            }
-            container = placedContainer;
-        }
-        for (int slot = 0; slot < Math.min(container.getContainerSize(), items.length); slot++) {
-            container.setItem(slot, sealed(items[slot].copy()));
-        }
-        Optional<net.minecraft.world.item.Item> optRice = BuiltInRegistries.ITEM.getOptional(
-                Identifier.fromNamespaceAndPath("earth_core", "rice"));
-        if (optRice.isPresent() && items.length < container.getContainerSize()) {
-            container.setItem(items.length, new ItemStack(optRice.get(), 4));
-        }
-    }
-
-    /** Village stock must be usable; an unsealed talisman could never be triggered. */
-    private static ItemStack sealed(ItemStack stack) {
-        if (stack.is(XuanhuanEarth.BASIC_TALISMAN.get())
-                || stack.is(XuanhuanEarth.FIRE_TALISMAN.get())
-                || stack.is(XuanhuanEarth.WIND_TALISMAN.get())
-                || stack.is(XuanhuanEarth.SEAL_TALISMAN.get())) {
-            return TalismanComponent.drawn(stack);
-        }
-        return stack;
+    private static void assignLootContainer(WorldGenLevel level, BlockPos pos, BlockState containerState,
+                                            ResourceKey<LootTable> lootTable, RandomSource random) {
+        if (!level.ensureCanWrite(pos)) return;
+        level.setBlock(pos, containerState, FLAGS);
+        RandomizableContainer.setBlockEntityLootTable(level, random, pos, lootTable);
     }
 
     private static void placeBoard(WorldGenLevel level, BlockPos pos) {
@@ -717,21 +640,15 @@ public final class XuanhuanSettlementFeature extends Feature<NoneFeatureConfigur
         return null;
     }
 
-    private static BlockPos placeSettlementSignpostAndCompat(WorldGenLevel level, BlockPos center, int radius, Type type) {
-        BlockPos signPos = findOpenSignpostSpot(level, center, radius);
-        if (level.ensureCanWrite(signPos)) {
-            level.setBlock(signPos, Blocks.SPRUCE_SIGN.defaultBlockState(), FLAGS);
-            if (level.getBlockEntity(signPos) instanceof SignBlockEntity sign) {
-                SignText text = SettlementSignHelper.buildSettlementSignText(sign.getFrontText(), type.displayTitle());
-                SettlementSignHelper.applyFrontTextSafely(level, sign, text);
-            }
-        }
-        // Soft-compat: if Waystones mod is installed, place a full 2-block Waystone cleanly beside the signpost
+    private static BlockPos placeSettlementSignpostAndCompat(WorldGenLevel level, BlockPos center, int radius) {
+        BlockPos anchorPos = findOpenSignpostSpot(level, center, radius);
+        // Soft-compat: place a full two-block Waystone near the anchor when available.
         if (EarthCoreApi.compat().isWaystonesLoaded()) {
             try {
                 Block waystone = BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath("waystones", "waystone"));
-                BlockPos wsPos = findOpenWaystoneSpot(level, signPos);
-                if (waystone != null && waystone != Blocks.AIR && wsPos != null) {
+                BlockPos wsPos = findOpenWaystoneSpot(level, anchorPos);
+                if (waystone != null && waystone != Blocks.AIR && wsPos != null
+                        && level.ensureCanWrite(wsPos) && level.ensureCanWrite(wsPos.above())) {
                     BlockState base = waystone.defaultBlockState();
                     if (base.hasProperty(BlockStateProperties.WATERLOGGED)) {
                         base = base.setValue(BlockStateProperties.WATERLOGGED, false);
@@ -742,13 +659,13 @@ public final class XuanhuanSettlementFeature extends Feature<NoneFeatureConfigur
                     } else {
                         level.setBlock(wsPos, base, FLAGS);
                     }
-                    return wsPos;
+                    anchorPos = wsPos;
                 }
             } catch (RuntimeException ignored) {
                 // Never allow third-party Waystones block state changes to abort worldgen
             }
         }
-        return EarthCoreApi.compat().findNearestSettlementMarker(level, signPos, 8).orElse(signPos);
+        return EarthCoreApi.compat().findNearestSettlementMarker(level, anchorPos, 8).orElse(anchorPos);
     }
 
     private static void spawnSettlementResidents(WorldGenLevel level, BlockPos markerPos, Type type,

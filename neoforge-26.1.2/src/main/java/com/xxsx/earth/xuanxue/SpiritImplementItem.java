@@ -2,6 +2,7 @@ package com.xxsx.earth.xuanxue;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -84,12 +85,15 @@ public class SpiritImplementItem extends GuidedXuanhuanItem {
         double affinityDiscount = Math.max(0.65D, Math.min(1.15D, 1.30D - forgeProfile.qiAffinity() * 0.25D));
         double effectiveCost = kind.costPerCast() * affinityDiscount;
         ImplementComponent state = ImplementComponent.read(stack);
+        if (kind == Implement.GATHER_ORB) {
+            return castGatherOrb(level, player, hand, stack, state, effectiveCost);
+        }
         double remainingCharge = state.charge();
         if (state.charge() < effectiveCost - 0.0001D) {
             double manaFallbackCost = Math.max(4.0D, effectiveCost * 0.12D);
             if (!ArcanaPower.trySpendMana(player, manaFallbackCost)) {
                 player.sendSystemMessage(Component.translatable("message.earth_xuanxue.implement.empty",
-                        ArcanaPower.format(state.charge()), ArcanaPower.format(kind.costPerCast()))
+                        ArcanaPower.format(effectiveCost), ArcanaPower.format(state.charge()))
                         .withStyle(ChatFormatting.YELLOW));
                 return InteractionResult.SUCCESS_SERVER;
             }
@@ -110,6 +114,59 @@ public class SpiritImplementItem extends GuidedXuanhuanItem {
         player.sendSystemMessage(Component.translatable(kind.messageKey(),
                 ArcanaPower.format(remainingCharge),
                 ArcanaPower.format(kind.capacity())).withStyle(ChatFormatting.GOLD));
+        return InteractionResult.SUCCESS_SERVER;
+    }
+
+    private InteractionResult castGatherOrb(Level level, Player player, InteractionHand hand, ItemStack stack,
+                                             ImplementComponent state, double effectiveCost) {
+        if (state.charge() <= 0.0001D) {
+            player.sendSystemMessage(Component.translatable("message.earth_xuanxue.implement.empty",
+                    ArcanaPower.format(effectiveCost), ArcanaPower.format(state.charge()))
+                    .withStyle(ChatFormatting.YELLOW));
+            return InteractionResult.SUCCESS_SERVER;
+        }
+        if (!(level instanceof ServerLevel serverLevel)) {
+            return InteractionResult.SUCCESS_SERVER;
+        }
+        double actualSpent = Math.min(state.charge(), effectiveCost);
+        double remainingCharge = Math.max(0.0D, state.charge() - actualSpent);
+        stack.set(XuanhuanEarth.IMPLEMENT_CHARGE, state.withCharge(remainingCharge));
+        double maxManaBurst = 24.0D * (actualSpent / effectiveCost);
+        double before = ArcanaPower.getCurrentMana(player);
+        double max = ArcanaPower.getMaxMana(player);
+        double missing = Math.max(0.0D, max - before);
+        double manaGain = Math.min(maxManaBurst, missing);
+        ArcanaPower.setCurrentMana(player, before + manaGain);
+        if (manaGain > 0.0001D && player instanceof ServerPlayer serverPlayer) {
+            EarthHumanCompat.treatFractureAndCleanseAir(serverPlayer, 0.45D, 2.5D, 35.0D, 15.0D, 12.0D);
+        }
+        double overflowRatio = maxManaBurst > 0.0001D
+                ? Math.max(0.0D, (maxManaBurst - manaGain) / maxManaBurst) : 1.0D;
+        double returnedAeu = actualSpent * SpiritStoneCharge.RELEASE_EFFICIENCY * overflowRatio;
+        if (returnedAeu > 0.0001D) {
+            Spirituality.replenishField(serverLevel, player.blockPosition(), returnedAeu);
+        }
+        XuanhuanEffects.implementCast(serverLevel, player.position(), kind);
+        player.swing(hand, true);
+        if (player instanceof ServerPlayer serverPlayer) {
+            CultivationNetwork.broadcastVisual(serverPlayer, CultivationVisualAction.IMPLEMENT_CAST);
+            XuanhuanJourney.complete(serverPlayer, XuanhuanJourney.Milestone.ARTIFACT_USE);
+        }
+        MutableComponent message;
+        if (manaGain <= 0.0001D) {
+            message = Component.translatable("message.earth_xuanxue.implement.cast.gather_orb_chunk",
+                    ArcanaPower.format(returnedAeu), Spirituality.measure(serverLevel, player.blockPosition()),
+                    ArcanaPower.format(remainingCharge), ArcanaPower.format(kind.capacity()));
+        } else if (returnedAeu > 0.0001D) {
+            message = Component.translatable("message.earth_xuanxue.implement.cast.gather_orb_mixed",
+                    ArcanaPower.format(manaGain), ArcanaPower.format(returnedAeu),
+                    Spirituality.measure(serverLevel, player.blockPosition()),
+                    ArcanaPower.format(remainingCharge), ArcanaPower.format(kind.capacity()));
+        } else {
+            message = Component.translatable(kind.messageKey(),
+                    ArcanaPower.format(remainingCharge), ArcanaPower.format(kind.capacity()));
+        }
+        player.sendSystemMessage(message.withStyle(ChatFormatting.GOLD));
         return InteractionResult.SUCCESS_SERVER;
     }
 

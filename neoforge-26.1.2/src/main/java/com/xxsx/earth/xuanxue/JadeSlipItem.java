@@ -84,9 +84,27 @@ public class JadeSlipItem extends GuidedXuanhuanItem {
     private static void releaseMana(Level level, Player player, InteractionHand hand, ItemStack stack) {
         JadeComponent jade = JadeComponent.read(stack);
         double missing = ArcanaPower.getMaxMana(player) - ArcanaPower.getCurrentMana(player);
-        if (missing <= 0.0001D || jade.chargeAeu() <= 0.0001D) {
+        if (jade.chargeAeu() <= 0.0001D) {
             player.sendSystemMessage(Component.translatable("message.earth_xuanxue.jade_slip.release_skip")
                     .withStyle(ChatFormatting.YELLOW));
+            return;
+        }
+        if (missing <= 0.0001D) {
+            double spend = Math.min(jade.chargeAeu(), 24.0D);
+            double returned = spend * JadeComponent.NEPHRITE_RELEASE;
+            Spirituality.replenishField(level, player.blockPosition(), returned);
+            double after = Math.max(0.0D, jade.chargeAeu() - spend);
+            stack.set(XuanhuanEarth.JADE_COMPONENT.get(), jade.withCharge(after, jade.stability()));
+            player.swing(hand, true);
+            if (player instanceof ServerPlayer serverPlayer) {
+                CultivationNetwork.broadcastVisual(serverPlayer, CultivationVisualAction.RECOVERY);
+                if (level instanceof ServerLevel serverLevel) {
+                    XuanhuanEffects.stoneRelease(serverLevel, player.position());
+                }
+            }
+            player.sendSystemMessage(Component.translatable("message.earth_xuanxue.jade_slip.returned_chunk",
+                    ArcanaPower.format(returned), Spirituality.measure(level, player.blockPosition()),
+                    ArcanaPower.format(after)).withStyle(ChatFormatting.GOLD));
             return;
         }
         double targetMana = Math.min(RELEASE_MANA, missing);

@@ -5,7 +5,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -13,13 +12,11 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.Vec3;
 
 public class XuanhuanBlock extends Block {
     private final String messageKey;
@@ -58,12 +55,11 @@ public class XuanhuanBlock extends Block {
                         0.28F, 1.15F + random.nextFloat() * 0.2F, false);
             }
         } else if (state.is(XuanhuanEarth.SPIRIT_VEIN_NODE.get())) {
-            double x = pos.getX() + 0.15D + random.nextDouble() * 0.7D;
-            double y = pos.getY() + 0.2D + random.nextDouble() * 0.8D;
-            double z = pos.getZ() + 0.15D + random.nextDouble() * 0.7D;
-            level.addParticle(XuanhuanParticles.QI_SPARK.get(), x, y, z, 0.0D, 0.024D, 0.0D);
-            if (random.nextInt(6) == 0) {
-                level.addParticle(XuanhuanParticles.SEAL_RING.get(), pos.getX() + 0.5D, pos.getY() + 1.05D, pos.getZ() + 0.5D, 0.0D, 0.0D, 0.0D);
+            if (random.nextInt(5) == 0) {
+                double x = pos.getX() + 0.15D + random.nextDouble() * 0.7D;
+                double y = pos.getY() + 0.2D + random.nextDouble() * 0.8D;
+                double z = pos.getZ() + 0.15D + random.nextDouble() * 0.7D;
+                level.addParticle(XuanhuanParticles.QI_MOTE.get(), x, y, z, 0.0D, 0.014D, 0.0D);
             }
         } else if (state.is(XuanhuanEarth.ARRAY_PILLAR.get()) && random.nextInt(2) == 0) {
             level.addParticle(net.minecraft.core.particles.ParticleTypes.END_ROD, pos.getX() + 0.5D, pos.getY() + 1.12D, pos.getZ() + 0.5D, 0.0D, 0.025D, 0.0D);
@@ -81,12 +77,8 @@ public class XuanhuanBlock extends Block {
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
         if (state.is(XuanhuanEarth.SPIRIT_SPRING_STONE.get()) && stack.is(Items.GLASS_BOTTLE)) {
             if (!level.isClientSide()) {
-                ItemStack filled = new ItemStack(XuanhuanEarth.SPIRIT_SPRING_BOTTLE.get());
-                player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, filled));
-                level.playSound(null, pos, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 0.8F, 1.0F);
-                if (level instanceof ServerLevel serverLevel) {
-                    XuanhuanEffects.qiRise(serverLevel, Vec3.atCenterOf(pos), 0.45D, 6, 0.025D);
-                }
+                player.sendSystemMessage(Component.translatable("message.earth_xuanxue.spring_stone.scoop_fluid")
+                        .withStyle(ChatFormatting.AQUA));
             }
             return level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER;
         }

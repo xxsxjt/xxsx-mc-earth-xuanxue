@@ -103,9 +103,30 @@ public class SpiritStoneItem extends GuidedXuanhuanItem {
         SpiritStoneComponent state = SpiritStoneComponent.read(stack);
         double cap = cracked ? SpiritStoneComponent.CRACKED_CAPACITY_AEU : SpiritStoneCharge.CAPACITY_AEU;
         double missing = ArcanaPower.getMaxMana(player) - ArcanaPower.getCurrentMana(player);
-        if (missing <= 0.0001D) {
-            player.sendSystemMessage(Component.translatable("message.earth_xuanxue.spirit_stone.mana_full")
+        if (state.chargeAeu() <= 0.0001D) {
+            player.sendSystemMessage(Component.translatable("message.earth_xuanxue.spirit_stone.empty")
                     .withStyle(ChatFormatting.YELLOW));
+            return;
+        }
+        if (missing <= 0.0001D) {
+            double spend = Math.min(state.chargeAeu(), 40.0D);
+            double returned = spend * SpiritStoneCharge.RELEASE_EFFICIENCY;
+            Spirituality.replenishField(level, player.blockPosition(), returned);
+            double after = Math.max(0.0D, state.chargeAeu() - spend);
+            stack.set(XuanhuanEarth.SPIRIT_STONE_CHARGE.get(),
+                    state.withStoneState(after, cap, state.stability(), state.fieldSignature()));
+            player.swing(hand, true);
+            if (player instanceof ServerPlayer serverPlayer) {
+                CultivationNetwork.broadcastVisual(serverPlayer, CultivationVisualAction.RECOVERY);
+                XuanhuanJourney.complete(serverPlayer, XuanhuanJourney.Milestone.ARTIFACT_USE);
+                if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+                    XuanhuanEffects.stoneRelease(serverLevel, player.position());
+                }
+            }
+            player.sendSystemMessage(Component.translatable("message.earth_xuanxue.spirit_stone.returned_chunk",
+                    ArcanaPower.format(returned), Spirituality.measure(level, player.blockPosition()),
+                    ArcanaPower.format(after), ArcanaPower.format(cap))
+                    .withStyle(ChatFormatting.GOLD));
             return;
         }
         SpiritStoneCharge.ReleaseResult result = SpiritStoneCharge.release(

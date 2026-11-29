@@ -23,6 +23,7 @@ import java.util.Optional;
 
 public final class ArcanaChunkField extends SavedData {
     private static final long REFRESH_INTERVAL_TICKS = 600L;
+    public static final double MAX_ENRICHMENT = 25.0D;
     private static final double MAX_DEPLETION = 45.0D;
     private static final double DEPLETION_RECOVERY_PER_TICK = 0.003D;
     private static final int SCAN_RADIUS_XZ = 8;
@@ -60,8 +61,8 @@ public final class ArcanaChunkField extends SavedData {
 
     private ArcanaChunkField(Map<String, DepletionState> states, Map<String, BlockPos> savedAcupoints) {
         states.forEach((key, state) -> {
-            double depletion = clamp(state.depletion(), 0.0D, MAX_DEPLETION);
-            if (depletion > 0.0D) {
+            double depletion = clamp(state.depletion(), -MAX_ENRICHMENT, MAX_DEPLETION);
+            if (Math.abs(depletion) > 1.0E-6D) {
                 depletedChunks.put(key, new DepletionState(depletion, state.lastUpdate()));
             }
         });
@@ -94,6 +95,24 @@ public final class ArcanaChunkField extends SavedData {
             return;
         }
         data(serverLevel).consumeAt(serverLevel, pos, levels);
+    }
+
+    /** Returns the signed field balance after repaying AEU into the chunk. */
+    public static double applyEnrichmentDelta(double currentDepletion, double aeu) {
+        return clamp(currentDepletion - SpiritFieldLedger.fieldCostOfAeu(aeu) * 0.35D,
+                -MAX_ENRICHMENT, MAX_DEPLETION);
+    }
+
+    /** Repays AEU and returns the net enrichment in dimensionless field levels. */
+    public static double replenishField(Level level, BlockPos pos, double aeu) {
+        return replenishFieldLevels(level, pos, SpiritFieldLedger.fieldCostOfAeu(aeu));
+    }
+
+    public static double replenishFieldLevels(Level level, BlockPos pos, double fieldLevels) {
+        if (!Double.isFinite(fieldLevels) || fieldLevels <= 0.0D || !(level instanceof ServerLevel serverLevel)) {
+            return 0.0D;
+        }
+        return data(serverLevel).replenishAt(serverLevel, pos, fieldLevels);
     }
 
     public static Optional<BlockPos> getAcupoint(Level level, BlockPos pos) {
@@ -246,9 +265,19 @@ public final class ArcanaChunkField extends SavedData {
         long now = level.getGameTime();
         double current = currentDepletion(key, now);
         double added = Math.max(0.5D, fieldLevels * 0.35D);
-        double updated = clamp(current + added, 0.0D, MAX_DEPLETION);
+        double updated = clamp(current + added, -MAX_ENRICHMENT, MAX_DEPLETION);
         depletedChunks.put(key, new DepletionState(updated, now));
         setDirty();
+    }
+
+    private double replenishAt(ServerLevel level, BlockPos pos, double fieldLevels) {
+        String key = chunkKey(level, pos);
+        long now = level.getGameTime();
+        double current = currentDepletion(key, now);
+        double updated = clamp(current - fieldLevels * 0.35D, -MAX_ENRICHMENT, MAX_DEPLETION);
+        depletedChunks.put(key, new DepletionState(updated, now));
+        setDirty();
+        return Math.max(0.0D, current - updated);
     }
 
     private double currentDepletion(String key, long now) {
@@ -261,13 +290,12 @@ public final class ArcanaChunkField extends SavedData {
             setDirty();
             return state.depletion();
         }
-        double recovered = clamp(
-                state.depletion() - (now - state.lastUpdate()) * DEPLETION_RECOVERY_PER_TICK,
-                0.0D,
-                MAX_DEPLETION);
-        if (recovered <= 0.0D) {
+        double recovery = (now - state.lastUpdate()) * DEPLETION_RECOVERY_PER_TICK;
+        double recovered = Math.copySign(Math.max(0.0D, Math.abs(state.depletion()) - recovery), state.depletion());
+        if (Math.abs(recovered) <= 1.0E-6D) {
             depletedChunks.remove(key);
             setDirty();
+            return 0.0D;
         }
         return recovered;
     }
@@ -286,14 +314,14 @@ public final class ArcanaChunkField extends SavedData {
         return cached.sources();
     }
 
-    private static Reading buildReading(Level level, BlockPos pos, SourceScan scan, double depletion) {
+    private static Reading buildReading(Level level, BlockPos pos, SourceScan scan, double rawDepletion) {
         int base = naturalBase(level, pos, ChunkPos.containing(pos));
         int value = clamp((int) Math.round(
-                base + scan.vein() + scan.spring() + scan.flora() + scan.structure() - depletion), 0, 100);
-        String sourceKey = depletion >= 28.0D && value < 35
+                base + scan.vein() + scan.spring() + scan.flora() + scan.structure() - rawDepletion), 0, 100);
+        String sourceKey = rawDepletion >= 28.0D && value < 35
                 ? "spirituality.earth_xuanxue.source.depleted"
                 : scan.mainSourceKey();
-        return new Reading(value, depletion, sourceKey);
+        return new Reading(value, Math.max(0.0D, rawDepletion), sourceKey);
     }
 
     private static String chunkKey(Level level, BlockPos pos) {

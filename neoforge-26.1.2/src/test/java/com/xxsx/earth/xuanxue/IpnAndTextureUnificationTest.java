@@ -102,14 +102,14 @@ class IpnAndTextureUnificationTest {
         assertFalse(settlementSrc.contains("SETTLEMENT_ANCHOR"), "Artificial settlement_anchor block must be removed");
         assertFalse(settlementSrc.contains("Blocks.FERN"), "Settlement spirit soil must grow SpiritHerbBlock, never vanilla fern");
         assertTrue(settlementSrc.contains("SPIRIT_HERB_PLANT"), "Settlement terrace must plant SPIRIT_HERB_PLANT");
-        assertTrue(settlementSrc.contains("EarthCoreApi.compat()"), "Settlement must use EarthCore signpost/Waystones compat");
+        assertTrue(settlementSrc.contains("EarthCoreApi.compat()"), "Settlement must use EarthCore marker/Waystones compat");
         assertFalse(Files.exists(Path.of("src/main/java/com/xxsx/earth/xuanxue/settlement/XuanhuanSettlementAnchorBlock.java")),
                 "XuanhuanSettlementAnchorBlock.java must be deleted");
         try (Stream<Path> walk = Files.walk(Path.of("src/main/resources"))) {
             long leftover = walk.filter(f -> f.getFileName().toString().contains("settlement_anchor")).count();
             assertEquals(0L, leftover, "Zero leftover settlement_anchor resource files may remain");
         }
-        assertTrue(settlementSrc.contains("findOpenSignpostSpot"), "Signpost must use findOpenSignpostSpot to avoid colliding with center spring/altar/campfire");
+        assertTrue(settlementSrc.contains("findOpenSignpostSpot"), "Settlement anchor must use findOpenSignpostSpot to avoid colliding with center spring/altar/campfire");
         assertTrue(settlementSrc.contains("BlockState topState = edge ? palette.wall() : palette.path();"),
                 "Courtyard pave() must use natural palette.path(), reserving wooden planks strictly for interior huts");
         assertTrue(Files.exists(Path.of("src/main/java/com/xxsx/earth/xuanxue/SpiritSpringBottleItem.java")),

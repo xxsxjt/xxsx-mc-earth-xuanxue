@@ -38,8 +38,10 @@ class SettlementWorldgenSignSafetyTest {
 
         assertFalse(featBytes.contains("setText"),
                 "XuanhuanSettlementFeature bytecode must never call SignBlockEntity.setText directly");
-        assertTrue(featBytes.contains("applyFrontTextSafely"),
-                "XuanhuanSettlementFeature bytecode must delegate sign updates to SettlementSignHelper.applyFrontTextSafely");
+        assertFalse(featBytes.contains("SettlementSignHelper") || featBytes.contains("SPRUCE_SIGN"),
+                "Settlement worldgen must never create or update standalone wooden signs");
+        assertTrue(featBytes.contains("setBlockEntityLootTable"),
+                "Settlement containers must expose standard loot tables for Lootr");
         assertTrue(helperBytes.contains("hasLevel") && helperBytes.contains("loadCustomOnly")
                         && helperBytes.contains("DIRECT_CODEC") && helperBytes.contains("TagValueInput"),
                 "SettlementSignHelper bytecode must guard hasLevel() and fall back to SignText.DIRECT_CODEC + loadCustomOnly()");
@@ -48,12 +50,28 @@ class SettlementWorldgenSignSafetyTest {
                 "src/main/java/com/xxsx/earth/xuanxue/settlement/XuanhuanSettlementFeature.java"));
         assertTrue(featSrc.contains("DoubleBlockHalf.LOWER") && featSrc.contains("DoubleBlockHalf.UPPER"),
                 "Waystones soft-compat must place both LOWER and UPPER halves");
-        assertTrue(featSrc.contains("ensureCanWrite"),
-                "Settlement signpost and waystone placement must guard WorldGenRegion write bounds");
+        assertFalse(featSrc.contains("Blocks.SPRUCE_SIGN") || featSrc.contains("SettlementSignHelper"));
+        String spring = featSrc.substring(featSrc.indexOf("private static void spring("),
+                featSrc.indexOf("private static void terrace("));
+        assertFalse(spring.contains("SPIRIT_VEIN_NODE"), "Keep the spring slab rim clean");
+        assertTrue(spring.contains("SPIRIT_SPRING_STONE") && spring.contains("SMOOTH_STONE_SLAB"));
+        String waystone = featSrc.substring(featSrc.indexOf("private static BlockPos findOpenWaystoneSpot("),
+                featSrc.indexOf("private static void spawnSettlementResidents("));
+        assertTrue(waystone.contains("level.ensureCanWrite(pos)")
+                        && waystone.contains("level.ensureCanWrite(pos.above())")
+                        && waystone.contains("level.ensureCanWrite(wsPos)")
+                        && waystone.contains("level.ensureCanWrite(wsPos.above())"),
+                "Both Waystone halves must remain inside writable worldgen bounds");
+        assertTrue(waystone.contains("EarthCoreApi.compat().isWaystonesLoaded()"));
+        assertTrue(waystone.contains("findNearestSettlementMarker(level, anchorPos, 8).orElse(anchorPos)"));
+        assertTrue(featSrc.contains("if (!level.ensureCanWrite(pos)) return;"));
+        assertTrue(featSrc.contains("RandomizableContainer.setBlockEntityLootTable(level, random, pos, lootTable)"));
+        assertFalse(featSrc.contains("container.setItem(") || featSrc.contains("stock(")
+                || featSrc.contains("randomTradeStack(") || featSrc.contains("sealed("));
 
         String buildGradle = Files.readString(Path.of("build.gradle"));
         String modsToml = Files.readString(Path.of("src/main/resources/META-INF/neoforge.mods.toml"));
-        assertTrue(buildGradle.contains("version = '0.9.7'"), "build.gradle must be 0.9.7");
-        assertTrue(modsToml.contains("version=\"0.9.7\""), "neoforge.mods.toml must match 0.9.7");
+        assertTrue(buildGradle.contains("version = '0.9.8'"), "build.gradle must be 0.9.8");
+        assertTrue(modsToml.contains("version=\"0.9.8\""), "neoforge.mods.toml must match 0.9.8");
     }
 }

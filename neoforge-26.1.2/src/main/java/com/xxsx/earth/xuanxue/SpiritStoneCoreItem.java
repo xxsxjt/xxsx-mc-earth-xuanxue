@@ -41,7 +41,9 @@ public class SpiritStoneCoreItem extends GuidedXuanhuanItem {
                     return InteractionResult.SUCCESS_SERVER;
                 }
                 ArcanaChunkField.Reading reading = Spirituality.reading(level, pos);
-                double available = SpiritFieldLedger.extractableAeu(reading.value(), reading.depletion());
+                double usable = SpiritFieldLedger.availableField(reading.value(), reading.depletion());
+                double coupling = Math.min(1.0D, Math.max(0.0D, usable / SpiritFieldLedger.FIELD_MAX));
+                double available = SpiritFieldLedger.extractableAeu(usable, coupling);
                 double needed = Math.min(40.0D, CORE_CAPACITY_AEU - state.chargeAeu());
                 double draw = Math.min(available, needed);
                 double after = Math.min(CORE_CAPACITY_AEU, state.chargeAeu() + draw);
@@ -49,9 +51,6 @@ public class SpiritStoneCoreItem extends GuidedXuanhuanItem {
                         state.withCoreState(after, CORE_CAPACITY_AEU, pos));
                 if (draw > 0.0D) {
                     Spirituality.consumeField(level, pos, draw);
-                }
-                if (level.getBlockEntity(pos) instanceof XuanhuanMachineBlockEntity machine) {
-                    machine.addStoredAeu(draw);
                 }
                 context.getPlayer().sendSystemMessage(Component.translatable(
                         "message.earth_xuanxue.spirit_stone_core.charged",
@@ -72,7 +71,18 @@ public class SpiritStoneCoreItem extends GuidedXuanhuanItem {
             ItemStack stack = player.getItemInHand(hand);
             SpiritStoneComponent state = SpiritStoneComponent.read(stack);
             double missing = ArcanaPower.getMaxMana(player) - ArcanaPower.getCurrentMana(player);
-            if (missing > 0.0001D && state.chargeAeu() > 0.0001D) {
+            if (state.chargeAeu() > 0.0001D && missing <= 0.0001D) {
+                double spend = Math.min(state.chargeAeu(), 80.0D);
+                double returned = spend * SpiritStoneCharge.RELEASE_EFFICIENCY;
+                Spirituality.replenishField(level, player.blockPosition(), returned);
+                double after = Math.max(0.0D, state.chargeAeu() - spend);
+                stack.set(XuanhuanEarth.SPIRIT_STONE_CHARGE.get(),
+                        state.withCoreState(after, CORE_CAPACITY_AEU, state.linkedArray()));
+                player.sendSystemMessage(Component.translatable("message.earth_xuanxue.spirit_stone.returned_chunk",
+                        ArcanaPower.format(returned), Spirituality.measure(level, player.blockPosition()),
+                        ArcanaPower.format(after), ArcanaPower.format(CORE_CAPACITY_AEU))
+                        .withStyle(ChatFormatting.GOLD));
+            } else if (missing > 0.0001D && state.chargeAeu() > 0.0001D) {
                 double spend = Math.min(state.chargeAeu(), Math.min(20.0D, missing) * SpiritStoneCharge.AEU_PER_MANA / SpiritStoneCharge.RELEASE_EFFICIENCY);
                 double mana = spend * SpiritStoneCharge.RELEASE_EFFICIENCY / SpiritStoneCharge.AEU_PER_MANA;
                 ArcanaPower.setCurrentMana(player, ArcanaPower.getCurrentMana(player) + mana);

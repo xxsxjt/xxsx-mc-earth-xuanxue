@@ -5,6 +5,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.Level;
 
 public final class Spirituality {
+    public static final double MAX_ENRICHMENT = 25.0D;
+
     private Spirituality() {
     }
 
@@ -24,6 +26,11 @@ public final class Spirituality {
     /** Draws a dimensionless field-level quantity; used by stations that budget in levels. */
     public static void consumeFieldLevels(Level level, BlockPos pos, double levels) {
         ArcanaChunkField.consumeFieldLevels(level, pos, levels);
+    }
+
+    /** Repays AEU into the local chunk and returns the applied field levels. */
+    public static double replenishField(Level level, BlockPos pos, double aeu) {
+        return ArcanaChunkField.replenishField(level, pos, aeu);
     }
 
     public static Component gradeName(int value) {
