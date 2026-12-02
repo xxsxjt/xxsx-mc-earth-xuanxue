@@ -1,0 +1,31 @@
+{
+  "display": {
+    "icon": {
+      "id": "earth_xuanxue:astral_sovereign_spawn_egg"
+    },
+    "title": {
+      "translate": "advancement.earth_xuanxue.slay_astral_sovereign.title"
+    },
+    "description": {
+      "translate": "advancement.earth_xuanxue.slay_astral_sovereign.desc"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "slay_astral_sovereign": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "earth_xuanxue:astral_sovereign"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "parent": "earth_xuanxue:xuanxue/forge_star_edict"
+}

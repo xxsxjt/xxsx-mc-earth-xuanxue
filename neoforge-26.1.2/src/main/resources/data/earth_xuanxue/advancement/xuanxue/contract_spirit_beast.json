@@ -1,0 +1,20 @@
+{
+  "display": {
+    "icon": {
+      "id": "earth_xuanxue:spirit_beast_seal"
+    },
+    "title": {
+      "translate": "advancement.earth_xuanxue.contract_spirit_beast.title"
+    },
+    "description": {
+      "translate": "advancement.earth_xuanxue.contract_spirit_beast.desc"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "contract_spirit_beast": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "earth_xuanxue:xuanxue/drink_spirit_spring"
+}

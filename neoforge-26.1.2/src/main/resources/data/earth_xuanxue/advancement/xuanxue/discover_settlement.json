@@ -1,0 +1,20 @@
+{
+  "display": {
+    "icon": {
+      "id": "earth_xuanxue:cultivation_journal"
+    },
+    "title": {
+      "translate": "advancement.earth_xuanxue.discover_settlement.title"
+    },
+    "description": {
+      "translate": "advancement.earth_xuanxue.discover_settlement.desc"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "discover_settlement": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "earth_xuanxue:xuanxue/root"
+}

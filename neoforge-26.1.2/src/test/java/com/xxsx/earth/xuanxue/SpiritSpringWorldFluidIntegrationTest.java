@@ -69,11 +69,12 @@ class SpiritSpringWorldFluidIntegrationTest {
 
         assertTrue(bucket.contains("EarthCoreApi.fluids().injectSolution("),
                 "SpiritSpringBucketItem must inject solute into world water via EarthCoreApi.fluids().injectSolution");
-        assertTrue(block.contains("EarthCoreApi.substances().register("),
+        String blockCompact = block.replaceAll("\\s+", "");
+        assertTrue(blockCompact.contains("EarthCoreApi.substances().register("),
                 "SpiritSpringFluidBlock must register spirit_qi metadata in EarthCoreApi.substances()");
         assertTrue(block.contains("EarthCoreApi.fluids().registerImmersionHook("),
                 "SpiritSpringFluidBlock must register a world-water SoluteImmersionHook");
-        assertTrue(block.contains("EarthCoreApi.fluids().injectSolute("),
+        assertTrue(blockCompact.contains("EarthCoreApi.fluids().injectSolute(") || blockCompact.contains("WorldFluidMixtureData.get(level).replaceCell("),
                 "Standalone SpiritSpringFluidBlock must diffuse into adjacent water via injectSolute");
         assertTrue(block.contains("EarthCoreApi.fluids().extractWorldSolutes("),
                 "Bottle scooping from diffused water must deduct solute mass via extractWorldSolutes");
@@ -83,7 +84,7 @@ class SpiritSpringWorldFluidIntegrationTest {
                 "XuanhuanEarth constructor must register SpiritSpringFluidBlock core fluid integration");
         assertTrue(block.contains("EarthCoreApi.itemSubstances()"),
                 "SpiritSpringFluidBlock must register Xuanxue soluble items & forgeable spirit_iron blanks");
-        assertTrue(block.contains("registerPrecipitate(SOLUTE_SPIRIT_QI"),
+        assertTrue(block.contains("registerPrecipitate(SOLUTE_SPIRIT_QI") || block.contains("registerPrecipitate(\"earth_xuanxue:spirit_qi\""),
                 "SpiritSpringFluidBlock must register thermal evaporation precipitate for spirit_qi");
     }
 

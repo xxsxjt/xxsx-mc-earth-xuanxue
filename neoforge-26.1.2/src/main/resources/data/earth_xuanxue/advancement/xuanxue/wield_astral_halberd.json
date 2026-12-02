@@ -1,0 +1,27 @@
+{
+  "display": {
+    "icon": {
+      "id": "earth_xuanxue:astral_fangtian_halberd"
+    },
+    "title": {
+      "translate": "advancement.earth_xuanxue.wield_astral_halberd.title"
+    },
+    "description": {
+      "translate": "advancement.earth_xuanxue.wield_astral_halberd.desc"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "has_halberd": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "earth_xuanxue:astral_fangtian_halberd"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "earth_xuanxue:xuanxue/slay_astral_sovereign"
+}

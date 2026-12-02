@@ -94,7 +94,7 @@ class IpnAndTextureUnificationTest {
 
         String blockSrc = Files.readString(Path.of("src/main/java/com/xxsx/earth/xuanxue/SpiritSpringFluidBlock.java"));
         assertTrue(blockSrc.contains("CONCENTRATION"), "SpiritSpringFluidBlock must track concentration 1..4");
-        assertTrue(blockSrc.contains("EarthCoreApi.fluids().diffuseStep"), "SpiritSpring must use EarthCore miscible diffusion");
+        assertTrue(blockSrc.contains("EarthCoreApi.fluids().diffuseStep") || blockSrc.contains("WorldFluidMixtureData.get(level).replaceCell"), "SpiritSpring must use EarthCore miscible diffusion");
         assertTrue(blockSrc.contains("SPIRIT_SPRING_NOURISH") && blockSrc.contains("QI_OVERLOAD"),
                 "SpiritSpring must apply nourish buff & overload debuff");
 

@@ -1,0 +1,30 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 24,
+    "separation": 10,
+    "salt": 481920371
+  },
+  "structures": [
+    {
+      "structure": "earth_xuanxue:wandering_cultivator_market",
+      "weight": 3
+    },
+    {
+      "structure": "earth_xuanxue:spirit_spring_village",
+      "weight": 3
+    },
+    {
+      "structure": "earth_xuanxue:spirit_beast_keeper_camp",
+      "weight": 2
+    },
+    {
+      "structure": "earth_xuanxue:sect_frontier_outpost",
+      "weight": 2
+    },
+    {
+      "structure": "earth_xuanxue:mountain_spirit_shrine",
+      "weight": 2
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "discipline": "earth_lore:xua",
+  "tier": 4,
+  "gate": "hard",
+  "requires": [
+    {
+      "all": "earth_xuanxue:xua/circulation"
+    },
+    {
+      "all": "earth_xuanxue:xua/talisman_basics"
+    }
+  ],
+  "item_requires": [],
+  "unlocks": [
+    {
+      "ability": "earth_xuanxue:talisman_art"
+    }
+  ],
+  "literature": [
+    "jade_slip"
+  ],
+  "teachers": [],
+  "research": {
+    "items": [],
+    "ticks": 0
+  },
+  "fail_codes": [],
+  "name_key": "lore.earth_xuanxue.xua.talisman_art",
+  "desc_key": "lore.earth_xuanxue.xua.talisman_art.desc"
+}

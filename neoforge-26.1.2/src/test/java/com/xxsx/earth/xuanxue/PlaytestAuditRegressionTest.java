@@ -122,9 +122,9 @@ class PlaytestAuditRegressionTest {
     void gatherOrbCannotCreateManaFromManaAndEmptyMessagesReportCostFirst() throws Exception {
         String implement = source("SpiritImplementItem");
         String cast = between(implement, "private InteractionResult cast(", "private InteractionResult castGatherOrb(");
-        String dispatch = between(cast, "if (kind == Implement.GATHER_ORB)", "double remainingCharge");
-        assertTrue(dispatch.contains("return castGatherOrb("), "Gather Orb must bypass the general mana fallback");
-        assertTrue(cast.indexOf("return castGatherOrb(") < cast.indexOf("ArcanaPower.trySpendMana("));
+        String dispatch = between(cast, "Implement.GATHER_ORB)", "double remainingCharge");
+        assertTrue((dispatch.contains("return castGatherOrb(") || dispatch.contains("return this.castGatherOrb(")), "Gather Orb must bypass the general mana fallback");
+        assertTrue(Math.max(cast.indexOf("return castGatherOrb("), cast.indexOf("return this.castGatherOrb(")) < cast.indexOf("ArcanaPower.trySpendMana("));
         String gather = between(implement, "private InteractionResult castGatherOrb(", "public void appendHoverText(");
         assertFalse(gather.contains("trySpendMana") || gather.contains("manaFallback"));
         assertTrue(gather.contains("Spirituality.replenishField("));

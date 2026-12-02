@@ -1,0 +1,27 @@
+{
+  "display": {
+    "icon": {
+      "id": "earth_xuanxue:astral_summon_edict"
+    },
+    "title": {
+      "translate": "advancement.earth_xuanxue.forge_star_edict.title"
+    },
+    "description": {
+      "translate": "advancement.earth_xuanxue.forge_star_edict.desc"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "has_edict": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "earth_xuanxue:astral_summon_edict"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "earth_xuanxue:xuanxue/locate_astral_altar"
+}

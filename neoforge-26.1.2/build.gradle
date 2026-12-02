@@ -3,7 +3,7 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.148'
 }
 
-version = '0.9.8'
+version = '0.10.1'
 group = 'com.xxsx.earth.xuanxue'
 base.archivesName = 'earth-xuanxue-neoforge-26.1.2'
 
@@ -45,7 +45,7 @@ dependencies {
     def earthCoreJar = providers.gradleProperty('earthCoreJar').orElse('/app/applet/deliverables/earth-core-neoforge-26.1.2-beta.jar').get()
     implementation files(earthCoreJar)
     testImplementation files(earthCoreJar)
-    def earthLoreJar = providers.gradleProperty('earthLoreJar').orElse('/tmp/earth-unify/xxsx-mc-earth-lore/neoforge-26.1.2/build/libs/earth-lore-neoforge-26.1.2-beta.jar').get()
+    def earthLoreJar = providers.gradleProperty('earthLoreJar').orElse('/app/applet/deliverables/earth-lore-neoforge-26.1.2-beta.jar').get()
     compileOnly files(earthLoreJar)
     testImplementation files(earthLoreJar)
     compileOnly 'mezz.jei:jei-26.1.2-common-api:29.53.0.112'

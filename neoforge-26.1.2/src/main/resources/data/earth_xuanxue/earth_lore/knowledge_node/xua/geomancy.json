@@ -8,7 +8,7 @@
     },
     {
       "any": [
-        "earth_core:geo/stratigraphy",
+        "earth_core:geo/geology_basics",
         "earth_xuanxue:xua/stone_reading"
       ]
     }

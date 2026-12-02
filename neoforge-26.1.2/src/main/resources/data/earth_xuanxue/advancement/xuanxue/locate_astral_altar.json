@@ -1,0 +1,20 @@
+{
+  "display": {
+    "icon": {
+      "id": "earth_xuanxue:astral_altar_core"
+    },
+    "title": {
+      "translate": "advancement.earth_xuanxue.locate_astral_altar.title"
+    },
+    "description": {
+      "translate": "advancement.earth_xuanxue.locate_astral_altar.desc"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "locate_astral_altar": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "earth_xuanxue:xuanxue/root"
+}

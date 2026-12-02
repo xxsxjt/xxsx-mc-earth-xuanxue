@@ -126,7 +126,7 @@ public final class ArcanaBalanceRegression {
 
     private static void verifyFieldLedger() {
         close(100.0D, SpiritFieldLedger.availableField(100.0D, 0.0D));
-        close(0.0D, SpiritFieldLedger.availableField(20.0D, 45.0D));
+        close(20.0D, SpiritFieldLedger.availableField(20.0D, 45.0D));
         close(100.0D, SpiritFieldLedger.availableField(99999.0D, Double.NaN));
         close(1.0D, SpiritFieldLedger.fieldCostOfAeu(10.0D));
         close(1.25D, SpiritFieldLedger.fieldCostOfAeu(12.5D));

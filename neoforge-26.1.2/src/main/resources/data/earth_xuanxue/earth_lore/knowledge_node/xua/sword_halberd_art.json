@@ -1,0 +1,30 @@
+{
+  "discipline": "earth_lore:xua",
+  "tier": 4,
+  "gate": "hard",
+  "requires": [
+    {
+      "all": "earth_xuanxue:xua/circulation"
+    },
+    {
+      "all": "earth_xuanxue:xua/spirit_materials"
+    }
+  ],
+  "item_requires": [],
+  "unlocks": [
+    {
+      "ability": "earth_xuanxue:sword_halberd_art"
+    }
+  ],
+  "literature": [
+    "jade_slip"
+  ],
+  "teachers": [],
+  "research": {
+    "items": [],
+    "ticks": 0
+  },
+  "fail_codes": [],
+  "name_key": "lore.earth_xuanxue.xua.sword_halberd_art",
+  "desc_key": "lore.earth_xuanxue.xua.sword_halberd_art.desc"
+}

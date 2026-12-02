@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 36,
+    "separation": 14,
+    "salt": 917362845
+  },
+  "structures": [
+    {
+      "structure": "earth_xuanxue:astral_peak_altar",
+      "weight": 1
+    }
+  ]
+}

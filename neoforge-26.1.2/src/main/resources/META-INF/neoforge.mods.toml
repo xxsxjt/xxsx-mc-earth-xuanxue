@@ -4,7 +4,7 @@ license="AGPL-3.0-only"
 
 [[mods]]
 modId="earth_xuanxue"
-version="0.9.8"
+version="0.10.1"
 displayName="地球：玄学 (Earth: Xuanxue)"
 logoFile="logo.png"
 description='''
@@ -65,7 +65,7 @@ side="BOTH"
 [[dependencies.earth_xuanxue]]
 modId="earth_core"
 type="required"
-versionRange="[0.6.0,)"
+versionRange="[0.7.0,)"
 ordering="AFTER"
 side="BOTH"
 
@@ -75,3 +75,6 @@ type="optional"
 versionRange="[0.1.1,)"
 ordering="AFTER"
 side="BOTH"
+
+[[mixins]]
+config="earth_xuanxue.client.mixins.json"

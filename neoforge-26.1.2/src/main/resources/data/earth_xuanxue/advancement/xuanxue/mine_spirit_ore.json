@@ -1,0 +1,43 @@
+{
+  "display": {
+    "icon": {
+      "id": "earth_xuanxue:spirit_crystal_shard"
+    },
+    "title": {
+      "translate": "advancement.earth_xuanxue.mine_spirit_ore.title"
+    },
+    "description": {
+      "translate": "advancement.earth_xuanxue.mine_spirit_ore.desc"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "has_shard": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "earth_xuanxue:spirit_crystal_shard"
+          }
+        ]
+      }
+    },
+    "has_raw": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "earth_xuanxue:spirit_stone_raw"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "earth_xuanxue:xuanxue/root",
+  "requirements": [
+    [
+      "has_shard",
+      "has_raw"
+    ]
+  ]
+}

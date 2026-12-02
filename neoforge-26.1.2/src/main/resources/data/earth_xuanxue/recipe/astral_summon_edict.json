@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IEI",
+    "CSC",
+    "IRI"
+  ],
+  "key": {
+    "I": "earth_xuanxue:spirit_iron_ingot",
+    "E": "minecraft:ender_eye",
+    "C": "earth_xuanxue:spirit_crystal_shard",
+    "S": "earth_xuanxue:spirit_stone_core",
+    "R": "earth_xuanxue:array_rune_stone"
+  },
+  "result": {
+    "id": "earth_xuanxue:astral_summon_edict",
+    "count": 1
+  }
+}

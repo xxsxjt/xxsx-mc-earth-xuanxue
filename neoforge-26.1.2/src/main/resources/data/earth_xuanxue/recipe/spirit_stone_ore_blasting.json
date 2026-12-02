@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "ingredient": "earth_xuanxue:spirit_stone_ore",
+  "result": {
+    "id": "earth_xuanxue:spirit_stone_raw",
+    "count": 1
+  },
+  "experience": 0.7,
+  "cookingtime": 100
+}

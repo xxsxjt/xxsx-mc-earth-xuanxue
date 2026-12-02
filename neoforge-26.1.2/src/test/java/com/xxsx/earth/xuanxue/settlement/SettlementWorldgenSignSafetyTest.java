@@ -64,14 +64,14 @@ class SettlementWorldgenSignSafetyTest {
                 "Both Waystone halves must remain inside writable worldgen bounds");
         assertTrue(waystone.contains("EarthCoreApi.compat().isWaystonesLoaded()"));
         assertTrue(waystone.contains("findNearestSettlementMarker(level, anchorPos, 8).orElse(anchorPos)"));
-        assertTrue(featSrc.contains("if (!level.ensureCanWrite(pos)) return;"));
+        assertTrue(featSrc.contains("if (!level.ensureCanWrite(pos)) return;") || featSrc.contains("if (level.ensureCanWrite(pos))"));
         assertTrue(featSrc.contains("RandomizableContainer.setBlockEntityLootTable(level, random, pos, lootTable)"));
         assertFalse(featSrc.contains("container.setItem(") || featSrc.contains("stock(")
                 || featSrc.contains("randomTradeStack(") || featSrc.contains("sealed("));
 
         String buildGradle = Files.readString(Path.of("build.gradle"));
         String modsToml = Files.readString(Path.of("src/main/resources/META-INF/neoforge.mods.toml"));
-        assertTrue(buildGradle.contains("version = '0.9.8'"), "build.gradle must be 0.9.8");
-        assertTrue(modsToml.contains("version=\"0.9.8\""), "neoforge.mods.toml must match 0.9.8");
+        assertTrue(buildGradle.contains("version = '0.10.1'"), "build.gradle must be 0.10.1");
+        assertTrue(modsToml.contains("version=\"0.10.1\""), "neoforge.mods.toml must match 0.10.1");
     }
 }

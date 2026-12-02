@@ -1,0 +1,32 @@
+{
+  "display": {
+    "icon": {
+      "id": "earth_xuanxue:basic_talisman"
+    },
+    "title": {
+      "translate": "advancement.earth_xuanxue.inscribe_talisman.title"
+    },
+    "description": {
+      "translate": "advancement.earth_xuanxue.inscribe_talisman.desc"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "obtain_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "earth_xuanxue:basic_talisman",
+              "earth_xuanxue:fire_talisman",
+              "earth_xuanxue:wind_talisman",
+              "earth_xuanxue:seal_talisman"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "earth_xuanxue:xuanxue/brew_first_pill"
+}

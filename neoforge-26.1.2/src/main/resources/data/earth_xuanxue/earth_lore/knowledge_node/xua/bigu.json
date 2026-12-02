@@ -14,22 +14,12 @@
     }
   ],
   "literature": [
-    "notes",
-    "manual"
+    "jade_slip"
   ],
   "teachers": [],
   "research": {
-    "items": [
-      {
-        "ingredient": "minecraft:wheat",
-        "count": 16
-      },
-      {
-        "ingredient": "earth_xuanxue:spirit_herb",
-        "count": 2
-      }
-    ],
-    "ticks": 2400
+    "items": [],
+    "ticks": 0
   },
   "fail_codes": [],
   "name_key": "lore.earth_xuanxue.xua.bigu",

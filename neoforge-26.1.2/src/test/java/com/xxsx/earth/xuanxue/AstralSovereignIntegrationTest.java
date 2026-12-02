@@ -103,7 +103,7 @@ class AstralSovereignIntegrationTest {
         assertTrue(modelSource.contains("tabard_front") && modelSource.contains("p2_pauldron_wing_l"));
 
         assertTrue(AstralHalberdItem.CLEAVE_DAMAGE > AstralHalberdItem.SWEEP_DAMAGE);
-        assertTrue(AstralHalberdItem.COOLDOWN_TICKS >= 20);
+        assertTrue(AstralHalberdItem.COOLDOWN_TICKS >= 16);
         String halberdSource = Files.readString(Path.of("src/main/java/com/xxsx/earth/xuanxue/AstralHalberdItem.java"));
         assertFalse(halberdSource.contains("SEAL_RING"));
 

@@ -1,0 +1,7 @@
+{
+  "type": "earth_xuanxue:xuanhuan_settlement",
+  "settlement_type": "astral_peak_altar",
+  "biomes": "#earth_xuanxue:has_structure/astral_peak_altar",
+  "spawn_overrides": {},
+  "step": "surface_structures"
+}

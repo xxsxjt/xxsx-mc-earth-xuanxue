@@ -1,0 +1,44 @@
+{
+  "display": {
+    "icon": {
+      "id": "earth_xuanxue:qi_recovery_pill"
+    },
+    "title": {
+      "translate": "advancement.earth_xuanxue.brew_first_pill.title"
+    },
+    "description": {
+      "translate": "advancement.earth_xuanxue.brew_first_pill.desc"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "obtain_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "earth_xuanxue:qi_recovery_pill",
+              "earth_xuanxue:foundation_pill",
+              "earth_xuanxue:ironbody_pill",
+              "earth_xuanxue:cloudbreath_pill",
+              "earth_xuanxue:grainfast_pill",
+              "earth_xuanxue:breakthrough_pill",
+              "earth_xuanxue:nightsight_pill",
+              "earth_xuanxue:marrow_pill",
+              "earth_xuanxue:breath_pill",
+              "earth_xuanxue:fast_pill",
+              "earth_xuanxue:detox_pill",
+              "earth_xuanxue:nourish_qi_pill",
+              "earth_xuanxue:calm_spirit_pill",
+              "earth_xuanxue:clear_heat_pill",
+              "earth_xuanxue:invigorate_blood_pill",
+              "earth_xuanxue:resolve_toxin_pill"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "earth_xuanxue:xuanxue/root"
+}

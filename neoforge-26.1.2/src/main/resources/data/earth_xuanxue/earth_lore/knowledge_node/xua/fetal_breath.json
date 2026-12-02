@@ -14,22 +14,12 @@
     }
   ],
   "literature": [
-    "notes",
-    "manual"
+    "jade_slip"
   ],
   "teachers": [],
   "research": {
-    "items": [
-      {
-        "ingredient": "earth_xuanxue:spirit_spring_bottle",
-        "count": 2
-      },
-      {
-        "ingredient": "minecraft:kelp",
-        "count": 8
-      }
-    ],
-    "ticks": 2400
+    "items": [],
+    "ticks": 0
   },
   "fail_codes": [],
   "name_key": "lore.earth_xuanxue.xua.fetal_breath",

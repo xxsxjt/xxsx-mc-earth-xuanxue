@@ -33,24 +33,14 @@
     }
   ],
   "literature": [
-    "notes",
-    "manual"
+    "jade_slip"
   ],
   "teachers": [
     "earth_xuanxue:cultivation_settler"
   ],
   "research": {
-    "items": [
-      {
-        "ingredient": "earth_xuanxue:spirit_stone",
-        "count": 1
-      },
-      {
-        "ingredient": "earth_xuanxue:spirit_crystal_shard",
-        "count": 2
-      }
-    ],
-    "ticks": 1200
+    "items": [],
+    "ticks": 0
   },
   "fail_codes": [
     "field_low"

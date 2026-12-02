@@ -23,24 +23,14 @@
     }
   ],
   "literature": [
-    "notes",
-    "manual"
+    "jade_slip"
   ],
   "teachers": [
     "earth_xuanxue:cultivation_settler"
   ],
   "research": {
-    "items": [
-      {
-        "ingredient": "minecraft:paper",
-        "count": 4
-      },
-      {
-        "ingredient": "earth_xuanxue:spirit_dust",
-        "count": 2
-      }
-    ],
-    "ticks": 600
+    "items": [],
+    "ticks": 0
   },
   "fail_codes": [
     "field_low"

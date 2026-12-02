@@ -3,6 +3,9 @@ package com.xxsx.earth.xuanxue.client;
 import com.xxsx.earth.xuanxue.CultivationFocus;
 import com.xxsx.earth.xuanxue.CultivationStatusPayload;
 import com.xxsx.earth.xuanxue.XuanhuanJourney;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -11,383 +14,452 @@ import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.util.FormattedCharSequence;
-import net.neoforged.fml.ModList;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
 
 public class XuanhuanHandbookScreen extends Screen {
-    private static final int PAPER = 0xFFF0DFBA;
-    private static final int EDGE = 0xFFD0AA68;
-    private static final int INK = 0xFF2B2117;
-    private static final int MUTED = 0xFF6B5639;
-    private static final int PURPLE = 0xFF6A3AA5;
-    private static final int GREEN = 0xFF2E6840;
-    private static final int GOLD = 0xFF956215;
-    private static final int BLUE = 0xFF255A78;
-    private static final int LINE_HEIGHT = 12;
+   private static final int PAPER = -991302;
+   private static final int EDGE = -3102104;
+   private static final int INK = -13950697;
+   private static final int MUTED = -9742791;
+   private static final int PURPLE = -9815387;
+   private static final int GREEN = -13735872;
+   private static final int GOLD = -6987243;
+   private static final int BLUE = -14329224;
+   private static final int LINE_HEIGHT = 12;
+   private final List<XuanhuanHandbookScreen.Page> pages = createPages();
+   private final List<Button> tabButtons = new ArrayList<>();
+   private int page;
+   private int scroll;
+   private Button prevButton;
+   private Button nextButton;
 
-    private final List<Page> pages = createPages();
-    private final List<Button> tabButtons = new ArrayList<>();
-    private int page;
-    private int scroll;
-    private Button prevButton;
-    private Button nextButton;
+   public XuanhuanHandbookScreen() {
+      super(Component.translatable("screen.earth_xuanxue.handbook.title"));
+   }
 
-    public XuanhuanHandbookScreen() {
-        super(Component.translatable("screen.earth_xuanxue.handbook.title"));
-    }
+   @Override
+   protected void init() {
+      this.tabButtons.clear();
+      int left = this.bookLeft();
+      int top = this.bookTop();
+      int tabX = left + 10;
+      int tabY = top + 42;
+      int tabW = 58;
 
-    @Override
-    protected void init() {
-        tabButtons.clear();
-        int left = bookLeft();
-        int top = bookTop();
-        int tabX = left + 10;
-        int tabY = top + 42;
-        int tabW = 58;
-        for (int i = 0; i < pages.size(); i++) {
-            final int index = i;
-            Button button = addRenderableWidget(Button.builder(Component.literal(pages.get(i).shortTitle), b -> setPage(index))
-                    .bounds(tabX, tabY + i * 18, tabW, 16)
-                    .build());
-            tabButtons.add(button);
-        }
-        int bottom = top + bookHeight() - 28;
-        prevButton = addRenderableWidget(Button.builder(Component.translatable("screen.earth_xuanxue.handbook.prev"), b -> setPage(page - 1))
-                .bounds(left + bookWidth() - 182, bottom, 76, 20).build());
-        nextButton = addRenderableWidget(Button.builder(Component.translatable("screen.earth_xuanxue.handbook.next"), b -> setPage(page + 1))
-                .bounds(left + bookWidth() - 100, bottom, 76, 20).build());
-        addRenderableWidget(Button.builder(Component.translatable("screen.earth_xuanxue.handbook.close"), b -> onClose())
-                .bounds(left + 12, bottom, 54, 20).build());
-        updateButtonState();
-    }
+      for (int i = 0; i < this.pages.size(); i++) {
+         int index = i;
+         Button button = this.addRenderableWidget(
+            Button.builder(this.fitted(Component.literal(this.pages.get(i).shortTitle), tabW - 6), b -> this.setPage(index))
+               .bounds(tabX, tabY + i * 18, tabW, 16)
+               .build()
+         );
+         this.tabButtons.add(button);
+      }
 
-    @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
-        g.fill(0, 0, this.width, this.height, 0xB0000000);
-        int left = bookLeft();
-        int top = bookTop();
-        int bw = bookWidth();
-        int bh = bookHeight();
-        g.fill(left - 3, top + 5, left + bw + 3, top + bh - 5, 0xA02A1B11);
-        g.fill(left, top, left + bw, top + bh, EDGE);
-        g.fill(left + 4, top + 3, left + bw - 4, top + bh - 3, PAPER);
-        g.outline(left, top, bw, bh, 0xFF50351F);
-        drawScrollRails(g, left, top, bw, bh);
-        drawBinding(g, left, top, bh);
-        String bookTitle = tr("screen.earth_xuanxue.handbook.title");
-        g.text(font, bookTitle, left + (bw - font.width(bookTitle)) / 2, top + 8, INK, false);
-        g.text(font, tr("screen.earth_xuanxue.handbook.subtitle"), left + 14, top + 24, MUTED, false);
-        g.text(font, tr("screen.earth_xuanxue.handbook.page", page + 1, pages.size()), left + bw - 70, top + 24, MUTED, false);
-        super.extractRenderState(g, mouseX, mouseY, delta);
+      int bottom = top + this.bookHeight() - 28;
+      this.prevButton = this.addRenderableWidget(
+         Button.builder(Component.translatable("screen.earth_xuanxue.handbook.prev"), b -> this.setPage(this.page - 1))
+            .bounds(left + this.bookWidth() - 182, bottom, 76, 20)
+            .build()
+      );
+      this.nextButton = this.addRenderableWidget(
+         Button.builder(Component.translatable("screen.earth_xuanxue.handbook.next"), b -> this.setPage(this.page + 1))
+            .bounds(left + this.bookWidth() - 100, bottom, 76, 20)
+            .build()
+      );
+      this.addRenderableWidget(
+         Button.builder(Component.translatable("screen.earth_xuanxue.handbook.close"), b -> this.onClose()).bounds(left + 12, bottom, 54, 20).build()
+      );
+      this.updateButtonState();
+   }
 
-        Page current = pages.get(page);
-        int contentX = contentLeft();
-        int contentY = top + 46;
-        int contentW = contentWidth();
-        int contentH = Math.max(80, bh - 84);
-        g.fill(contentX - 6, contentY - 6, contentX + contentW - 2, contentY + 14, 0x20FFFFFF);
-        g.fill(contentX - 6, contentY - 6, contentX - 2, contentY + 14, current.color);
-        g.text(font, current.title, contentX, contentY - 3, current.color, false);
-        g.fill(contentX, contentY + 12, contentX + Math.min(contentW, 146), contentY + 13, current.color);
+   @Override
+   public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+      g.fill(0, 0, this.width, this.height, -1342177280);
+      int left = this.bookLeft();
+      int top = this.bookTop();
+      int bw = this.bookWidth();
+      int bh = this.bookHeight();
+      g.fill(left - 3, top + 5, left + bw + 3, top + bh - 5, -1607853295);
+      g.fill(left, top, left + bw, top + bh, -3102104);
+      g.fill(left + 4, top + 3, left + bw - 4, top + bh - 3, -991302);
+      g.outline(left, top, bw, bh, -11520737);
+      this.drawScrollRails(g, left, top, bw, bh);
+      this.drawBinding(g, left, top, bh);
+      String bookTitle = tr("screen.earth_xuanxue.handbook.title");
+      g.text(this.font, bookTitle, left + (bw - this.font.width(bookTitle)) / 2, top + 8, -13950697, false);
+      g.text(this.font, tr("screen.earth_xuanxue.handbook.subtitle"), left + 14, top + 24, -9742791, false);
+      g.text(this.font, tr("screen.earth_xuanxue.handbook.page", this.page + 1, this.pages.size()), left + bw - 70, top + 24, -9742791, false);
+      super.extractRenderState(g, mouseX, mouseY, delta);
+      XuanhuanHandbookScreen.Page current = this.pages.get(this.page);
+      int contentX = this.contentLeft();
+      int contentY = top + 46;
+      int contentW = this.contentWidth();
+      int contentH = Math.max(80, bh - 84);
+      g.fill(contentX - 6, contentY - 6, contentX + contentW - 2, contentY + 14, 553648127);
+      g.fill(contentX - 6, contentY - 6, contentX - 2, contentY + 14, current.color);
+      g.text(this.font, current.title, contentX, contentY - 3, current.color, false);
+      g.fill(contentX, contentY + 12, contentX + Math.min(contentW, 146), contentY + 13, current.color);
+      List<XuanhuanHandbookScreen.Line> wrapped = this.wrap(current);
+      int visible = Math.max(5, (contentH - 24) / 12);
+      int maxScroll = Math.max(0, wrapped.size() - visible);
+      this.scroll = Math.max(0, Math.min(this.scroll, maxScroll));
+      this.drawScrollMarker(g, contentX + contentW + 5, contentY + 18, contentH - 26, maxScroll);
+      int y = contentY + 18;
 
-        List<Line> wrapped = wrap(current);
-        int visible = Math.max(5, (contentH - 24) / LINE_HEIGHT);
-        int maxScroll = Math.max(0, wrapped.size() - visible);
-        scroll = Math.max(0, Math.min(scroll, maxScroll));
-        drawScrollMarker(g, contentX + contentW + 5, contentY + 18, contentH - 26, maxScroll);
-        int y = contentY + 18;
-        for (int i = scroll; i < Math.min(wrapped.size(), scroll + visible); i++) {
-            Line line = wrapped.get(i);
-            if (line.blank) {
-                y += 4;
-                continue;
-            }
+      for (int i = this.scroll; i < Math.min(wrapped.size(), this.scroll + visible); i++) {
+         XuanhuanHandbookScreen.Line line = wrapped.get(i);
+         if (line.blank) {
+            y += 4;
+         } else {
             g.fill(contentX + line.indent - 5, y + 4, contentX + line.indent - 2, y + 7, current.color);
-            g.text(font, line.text, contentX + line.indent, y, line.color, false);
-            y += LINE_HEIGHT;
-        }
-    }
+            g.text(this.font, line.text, contentX + line.indent, y, line.color, false);
+            y += 12;
+         }
+      }
+   }
 
-    private void drawScrollRails(GuiGraphicsExtractor g, int left, int top, int width, int height) {
-        g.fill(left + 8, top + 2, left + width - 8, top + 5, 0xFF8A5A2D);
-        g.fill(left + 8, top + height - 5, left + width - 8, top + height - 2, 0xFF8A5A2D);
-        g.fill(left + 14, top + 5, left + 16, top + height - 5, 0x557A4A25);
-        int sealX = left + width - 30;
-        int sealY = top + 7;
-        g.fill(sealX, sealY, sealX + 15, sealY + 15, 0xFF8F2F27);
-        g.outline(sealX + 2, sealY + 2, 11, 11, 0xFFF1C58E);
-        g.fill(sealX + 5, sealY + 4, sealX + 10, sealY + 11, 0xFFB84538);
-    }
+   private void drawScrollRails(GuiGraphicsExtractor g, int left, int top, int width, int height) {
+      g.fill(left + 8, top + 2, left + width - 8, top + 5, -7710163);
+      g.fill(left + 8, top + height - 5, left + width - 8, top + height - 2, -7710163);
+      g.fill(left + 14, top + 5, left + 16, top + height - 5, 1434077733);
+      int sealX = left + width - 30;
+      int sealY = top + 7;
+      g.fill(sealX, sealY, sealX + 15, sealY + 15, -7393497);
+      g.outline(sealX + 2, sealY + 2, 11, 11, -932466);
+      g.fill(sealX + 5, sealY + 4, sealX + 10, sealY + 11, -4700872);
+   }
 
-    private void drawBinding(GuiGraphicsExtractor g, int left, int top, int height) {
-        int x = contentLeft() - 15;
-        g.fill(x, top + 31, x + 2, top + height - 34, 0xFF76502D);
-        for (int y = top + 48; y < top + height - 40; y += 31) {
-            g.fill(x - 3, y, x + 5, y + 2, 0xFF4A321E);
-            g.fill(x - 1, y - 3, x + 3, y + 5, 0xFFB58343);
-        }
-    }
+   private void drawBinding(GuiGraphicsExtractor g, int left, int top, int height) {
+      int x = this.contentLeft() - 15;
+      g.fill(x, top + 31, x + 2, top + height - 34, -9023443);
 
-    private void drawScrollMarker(GuiGraphicsExtractor g, int x, int y, int height, int maxScroll) {
-        if (maxScroll <= 0 || height < 12) {
-            return;
-        }
-        g.fill(x, y, x + 2, y + height, 0x553B2A1B);
-        int markerHeight = Math.max(8, height / (maxScroll + 2));
-        int markerY = y + (height - markerHeight) * scroll / maxScroll;
-        g.fill(x - 1, markerY, x + 3, markerY + markerHeight, 0xFF956215);
-    }
+      for (int y = top + 48; y < top + height - 40; y += 31) {
+         g.fill(x - 3, y, x + 5, y + 2, -11914722);
+         g.fill(x - 1, y - 3, x + 3, y + 5, -4881597);
+      }
+   }
 
-    @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        if (mouseX >= contentLeft() - 8 && mouseX <= contentLeft() + contentWidth() + 16) {
-            scroll = Math.max(0, scroll - (int) Math.signum(scrollY) * 3);
-            return true;
-        }
-        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
-    }
+   private void drawScrollMarker(GuiGraphicsExtractor g, int x, int y, int height, int maxScroll) {
+      if (maxScroll > 0 && height >= 12) {
+         g.fill(x, y, x + 2, y + height, 1429940763);
+         int markerHeight = Math.max(8, height / (maxScroll + 2));
+         int markerY = y + (height - markerHeight) * this.scroll / maxScroll;
+         g.fill(x - 1, markerY, x + 3, markerY + markerHeight, -6987243);
+      }
+   }
 
-    @Override
-    public boolean isPauseScreen() {
-        return false;
-    }
+   @Override
+   public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+      if (mouseX >= this.contentLeft() - 8 && mouseX <= this.contentLeft() + this.contentWidth() + 16) {
+         this.scroll = Math.max(0, this.scroll - (int)Math.signum(scrollY) * 3);
+         return true;
+      } else {
+         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+      }
+   }
 
-    @Override
-    public void onClose() {
-        if (this.minecraft != null) {
-            this.minecraft.setScreen(null);
-        } else {
-            Minecraft.getInstance().setScreen(null);
-        }
-    }
+   @Override
+   public boolean isPauseScreen() {
+      return false;
+   }
 
-    private void setPage(int next) {
-        if (next < 0 || next >= pages.size()) {
-            return;
-        }
-        page = next;
-        scroll = 0;
-        updateButtonState();
-    }
+   @Override
+   public void onClose() {
+      if (this.minecraft != null) {
+         this.minecraft.setScreen(null);
+      } else {
+         Minecraft.getInstance().setScreen(null);
+      }
+   }
 
-    private void updateButtonState() {
-        for (int i = 0; i < tabButtons.size(); i++) {
-            tabButtons.get(i).active = i != page;
-        }
-        if (prevButton != null) {
-            prevButton.active = page > 0;
-        }
-        if (nextButton != null) {
-            nextButton.active = page < pages.size() - 1;
-        }
-    }
+   private void setPage(int next) {
+      if (next >= 0 && next < this.pages.size()) {
+         this.page = next;
+         this.scroll = 0;
+         this.updateButtonState();
+      }
+   }
 
-    private List<Line> wrap(Page current) {
-        List<Line> result = new ArrayList<>();
-        List<Entry> entries = new ArrayList<>();
-        if (page == 0) {
-            entries.addAll(liveStatusEntries());
-        }
-        entries.addAll(current.entries);
-        for (Entry entry : entries) {
-            if (entry.text.isBlank()) {
-                result.add(new Line(FormattedCharSequence.EMPTY, 0, INK, true));
-                continue;
+   private void updateButtonState() {
+      for (int i = 0; i < this.tabButtons.size(); i++) {
+         this.tabButtons.get(i).active = i != this.page;
+      }
+
+      if (this.prevButton != null) {
+         this.prevButton.active = this.page > 0;
+      }
+
+      if (this.nextButton != null) {
+         this.nextButton.active = this.page < this.pages.size() - 1;
+      }
+   }
+
+   private List<XuanhuanHandbookScreen.Line> wrap(XuanhuanHandbookScreen.Page current) {
+      List<XuanhuanHandbookScreen.Line> result = new ArrayList<>();
+      List<XuanhuanHandbookScreen.Entry> entries = new ArrayList<>();
+      if (this.page == 0) {
+         entries.addAll(this.liveStatusEntries());
+      }
+
+      entries.addAll(current.entries);
+
+      for (XuanhuanHandbookScreen.Entry entry : entries) {
+         if (entry.text.isBlank()) {
+            result.add(new XuanhuanHandbookScreen.Line(FormattedCharSequence.EMPTY, 0, -13950697, true));
+         } else {
+            for (FormattedCharSequence seq : this.font.split(FormattedText.of(entry.text), Math.max(30, this.contentWidth() - entry.indent))) {
+               result.add(new XuanhuanHandbookScreen.Line(seq, entry.indent, entry.color, false));
             }
-            for (FormattedCharSequence seq : font.split(FormattedText.of(entry.text), Math.max(30, contentWidth() - entry.indent))) {
-                result.add(new Line(seq, entry.indent, entry.color, false));
-            }
-        }
-        return result;
-    }
+         }
+      }
 
-    private List<Entry> liveStatusEntries() {
-        CultivationStatusPayload status = XuanhuanEarthClient.cultivationStatus();
-        List<Entry> entries = new ArrayList<>();
-        int journeyMask = status.journeyMask();
-        entries.add(new Entry(Component.translatable(
-                "screen.earth_xuanxue.handbook.journey.progress",
-                XuanhuanJourney.count(journeyMask), XuanhuanJourney.total()).getString(), 10, GREEN));
-        XuanhuanJourney.Milestone nextMilestone = XuanhuanJourney.nextMilestone(journeyMask);
-        if (nextMilestone == null) {
-            entries.add(new Entry(Component.translatable(
-                    "screen.earth_xuanxue.handbook.journey.complete").getString(), 10, GOLD));
-        } else {
-            entries.add(new Entry(Component.translatable(
-                    "screen.earth_xuanxue.handbook.journey.next",
-                    Component.translatable(nextMilestone.nextKey())).getString(), 10, GOLD));
-        }
-        entries.add(new Entry("", 0, INK));
-        if (!status.isUnlocked(CultivationFocus.CIRCULATION)) {
-            entries.add(new Entry(Component.translatable(
-                    "screen.earth_xuanxue.handbook.status.locked").getString(), 10, PURPLE));
-            return List.copyOf(entries);
-        }
+      return result;
+   }
 
-        CultivationFocus focus = CultivationFocus.byId(status.focusId());
-        String xp = status.focusXpNeeded() <= 0
-                ? "MAX"
-                : status.focusXp() + "/" + status.focusXpNeeded();
-        int unlocked = Integer.bitCount(status.unlockedMask());
-        String nextKey = unlocked < CultivationFocus.values().length
-                ? "screen.earth_xuanxue.handbook.status.next.unlock"
-                : "screen.earth_xuanxue.handbook.status.next.train";
-        entries.add(new Entry(Component.translatable(
-                "screen.earth_xuanxue.handbook.status.current",
-                Component.translatable(focus.titleKey()), status.focusLevel(), xp, unlocked).getString(),
-                10, GREEN));
-        entries.add(new Entry(Component.translatable(nextKey).getString(), 10, GOLD));
-        entries.add(new Entry("", 0, INK));
-        return List.copyOf(entries);
-    }
+   private List<XuanhuanHandbookScreen.Entry> liveStatusEntries() {
+      CultivationStatusPayload status = XuanhuanEarthClient.cultivationStatus();
+      List<XuanhuanHandbookScreen.Entry> entries = new ArrayList<>();
+      int journeyMask = status.journeyMask();
+      entries.add(
+         new XuanhuanHandbookScreen.Entry(
+            Component.translatable("screen.earth_xuanxue.handbook.journey.progress", XuanhuanJourney.count(journeyMask), XuanhuanJourney.total()).getString(),
+            10,
+            -13735872
+         )
+      );
+      XuanhuanJourney.Milestone nextMilestone = XuanhuanJourney.nextMilestone(journeyMask);
+      if (nextMilestone == null) {
+         entries.add(new XuanhuanHandbookScreen.Entry(Component.translatable("screen.earth_xuanxue.handbook.journey.complete").getString(), 10, -6987243));
+      } else {
+         entries.add(
+            new XuanhuanHandbookScreen.Entry(
+               Component.translatable("screen.earth_xuanxue.handbook.journey.next", Component.translatable(nextMilestone.nextKey())).getString(), 10, -6987243
+            )
+         );
+      }
 
-    private int bookWidth() {
-        return Math.min(520, Math.max(320, this.width - 18));
-    }
+      entries.add(new XuanhuanHandbookScreen.Entry("", 0, -13950697));
+      if (!status.isUnlocked(CultivationFocus.CIRCULATION)) {
+         entries.add(new XuanhuanHandbookScreen.Entry(Component.translatable("screen.earth_xuanxue.handbook.status.locked").getString(), 10, -9815387));
+         return List.copyOf(entries);
+      } else {
+         CultivationFocus focus = CultivationFocus.byId(status.focusId());
+         String xp = status.focusXpNeeded() <= 0 ? "MAX" : status.focusXp() + "/" + status.focusXpNeeded();
+         int unlocked = Integer.bitCount(status.unlockedMask());
+         String nextKey = unlocked < CultivationFocus.values().length
+            ? "screen.earth_xuanxue.handbook.status.next.unlock"
+            : "screen.earth_xuanxue.handbook.status.next.train";
+         entries.add(
+            new XuanhuanHandbookScreen.Entry(
+               Component.translatable(
+                     "screen.earth_xuanxue.handbook.status.current", Component.translatable(focus.titleKey()), status.focusLevel(), xp, unlocked
+                  )
+                  .getString(),
+               10,
+               -13735872
+            )
+         );
+         entries.add(new XuanhuanHandbookScreen.Entry(Component.translatable(nextKey).getString(), 10, -6987243));
+         entries.add(new XuanhuanHandbookScreen.Entry("", 0, -13950697));
+         return List.copyOf(entries);
+      }
+   }
 
-    private int bookHeight() {
-        return Math.min(300, Math.max(224, this.height - 18));
-    }
+   private int bookWidth() {
+      return Math.min(520, Math.max(320, this.width - 18));
+   }
 
-    private int bookLeft() {
-        return (this.width - bookWidth()) / 2;
-    }
+   private int bookHeight() {
+      return Math.min(300, Math.max(224, this.height - 18));
+   }
 
-    private int bookTop() {
-        return (this.height - bookHeight()) / 2;
-    }
+   private int bookLeft() {
+      return (this.width - this.bookWidth()) / 2;
+   }
 
-    private int contentLeft() {
-        return bookLeft() + 86;
-    }
+   private int bookTop() {
+      return (this.height - this.bookHeight()) / 2;
+   }
 
-    private int contentWidth() {
-        return bookLeft() + bookWidth() - contentLeft() - 20;
-    }
+   private int contentLeft() {
+      return this.bookLeft() + 86;
+   }
 
-    private static List<Page> createPages() {
-        boolean earthLoaded = ModList.get().isLoaded("earth_core");
-        boolean humanLoaded = ModList.get().isLoaded("earth_human");
-        boolean magicLoaded = ModList.get().isLoaded("earth_magic")
-                || ModList.get().isLoaded("earth_online_magic");
-        if (!Minecraft.getInstance().getLanguageManager().getSelected().toLowerCase(Locale.ROOT).startsWith("zh")) {
-            return List.of(
-                    page("Start", "1. Cultivation loop", PURPLE,
-                            "Craft the Xuanhuan Earth Handbook from dirt, planks, or stone. It only explains the route and is never consumed by technique recipes.",
-                            "Craft the separate Qi Guiding Manual from a book, amethyst and redstone. Reading it unlocks circulation; it does not resolve training.",
-                            "Start with amethyst and glowstone for spirit crystal shards, then craft a spirit vein node and the Portable Spirit Array.",
-                            "Use iron plus a crystal shard in the array to make the first spirit iron blank. That blank unlocks the Alchemy Furnace and Talisman Table."),
-                    page("Stations", "2. Cultivation stations", BLUE,
-                            "Alchemy Furnace: 2 spirit grass + 1 spring bottle -> 2 pills; 1 crystal shard + 1 spring bottle -> 3 pills.",
-                            "Talisman Table: talisman paper + cinnabar spirit ink -> charged basic talisman. Production stores 24 qi; activation only needs 1 mana.",
-                            "Portable Spirit Array: iron + crystal -> spirit iron; spirit soil + spring water -> spirit grass; spring water + geological catalyst -> crystal shards.",
-                            "Full spirit array: center portable array, spirit soil on four sides, vein or spring foci on four corners. It lowers qi requirement and works faster."),
-                    page("Mana", "3. Mana and cooldowns", GREEN,
-                            "Qi and magic share one mana pool. Each independently playable mod writes only its own bonus.",
-                            "Practice grants experience to the selected route. Levels 1-10 permanently improve mana, absorption or route-specific body adaptation.",
-                            "Meditation restores mana but depletes the local chunk field. Pills restore immediately and consume items."),
-                    page("Actions", "4. Actions and Earth Human", GOLD,
-                            "Press the configurable cultivation-panel key (K by default) to practice anywhere. Free practice runs at 72% efficiency and uses local qi.",
-                            "Use the panel button or configurable V key for the selected route's active technique. Skills spend mana and have an independent cooldown.",
-                            "The Meditation Cushion is optional: sitting provides full efficiency, extra qi gathering, continuous cycles and stronger Earth Human recovery.",
-                            "A basic talisman is a pre-charged single-use carrier. It releases stored qi for short Strength and Resistance and uses only 1 mana as the trigger."),
-                    page("Pills", "5. Alchemy ladder", PURPLE,
-                            "Pills form a ladder: each tier consumes the previous one, so alchemy is progression rather than six unrelated recipes.",
-                            "Foundation Pill (2 qi pills + 2 shards) doubles recovery. Ironbody, Cloudbreath and Grainfast each train one route and grant its effect.",
-                            "Breakthrough Pill (2 foundation pills + 4 shards) is the rarest; it is the only way to raise your realm.",
-                            "Grainfast and Nightsight can also be made at a crafting table, so the ladder has an entry point before you build a furnace."),
-                    page("Implements", "6. Spirit implements", BLUE,
-                            "Four implements are crafted from spirit iron blanks: Wind Fan, Stone Seal, Gather Orb and Lantern Rod.",
-                            "Sneak-right-click an implement to charge it from the local qi field; right-click to cast. Charge persists on the item.",
-                            "Wind Fan pushes and slows enemies. Stone Seal grants resistance while crushing nearby foes. Gather Orb converts charge into mana. Lantern Rod lights the area and marks creatures.",
-                            "Beasts: feed a contracted beast spirit crystal shards to raise its rank. Rank drives health, attack and armor, and its name plate shows the rank."),
-                    page("Realm", "7. Realm breakthrough", PURPLE,
-                            "Route levels cap at 10, so above that the goal is a realm: Mortal, Qi Refining, Foundation, Golden Core, Nascent Soul, Spirit Transformation.",
-                            "To break through, every learned route must reach the required level (4, 6, 8, 10) and you must carry a Breakthrough Pill.",
-                            "A breakthrough consumes the pill, refills mana and permanently adds 12 to your xuanhuan mana contribution.",
-                            "The cultivation panel has a Break Through button that reports exactly what is missing."),
-                    page("Links", "5. Optional integrations", GOLD,
-                            earthLoaded
-                                    ? "Earth on Minecraft connected: geology catalysts, spiritual substrates and mana conductors work directly in cultivation facilities."
-                                    : "Earth on Minecraft not installed: vanilla fallback materials keep the cultivation route playable.",
-                            humanLoaded
-                                    ? "Earth Human connected: meditation, body tempering and breathing practice affect fatigue and body-part recovery."
-                                    : "Earth Human not installed: cultivation bonuses still work without realistic-human mechanics.",
-                            magicLoaded
-                                    ? "Fantasy Earth connected: qi and magic contributions are added into one shared mana pool."
-                                    : "Fantasy Earth not installed: this cultivation route remains fully standalone."));
-        }
-        return List.of(
-                page("入门", "1. 修行流程", PURPLE,
-                        "用一块泥土、任意木板或任意石头合成《玄幻地球手册》。它只负责指路，后续配方不会消耗手册。",
-                        "用书、紫水晶碎片和红石制作独立的《引气诀》。研读只解锁周天路线，不会顺便完成一次修炼。",
-                        "先用紫水晶碎片和荧石粉制灵晶碎片，再用深板岩和紫水晶块制灵脉节点，优先做出便携聚灵阵。",
-                        "在阵眼放入铁锭和灵晶碎片，制得第一块灵铁胚；灵铁胚会解锁丹炉与符案。寻灵罗盘、灵脉、灵泉和灵土可改善本区块灵气。"),
-                page("设施", "2. 三个修行设施怎么用", BLUE,
-                        "丹炉：2 灵草 + 1 灵泉瓶 -> 2 回气丹；1 灵晶碎片 + 1 灵泉瓶 -> 3 回气丹。回气丹可立即恢复法力。",
-                        "符案：1 符纸 + 1 朱砂灵墨 -> 1 已充能基础符箓。制作时封存 24 灵气，右键激发只需 1 法力。",
-                        "便携聚灵阵：铁锭 + 灵晶碎片 -> 灵铁胚；灵土 + 灵泉瓶 -> 2 灵草；灵泉瓶 + 地质催化物 -> 2 灵晶碎片。",
-                        "正式聚灵阵：中心便携聚灵阵，四边灵土，四角灵脉节点或灵泉石。成型后外围右键也能打开中心，灵气门槛降低并加速。"),
-                page("法力", "3. 法力、灵气和冷却", GREEN,
-                        "玄幻灵力和魔幻魔力使用同一条法力值，两边贡献直接相加，但互相只通过共享持久化键沟通。",
-                        "每次有效修炼会给当前路线增加经验；路线最高 10 级，升级会永久增加法力、吸收率或对应身体适应。",
-                        "冥想恢复不消耗物品，但有冷却并会让本区块暂时枯竭；丹药恢复更直接，但要消耗材料。",
-                        "如果修行设施不运行，先看界面状态：可能是没材料、输出满、红石模式不允许，或本地灵气低于配方要求。"),
-                page("动作", "4. 修炼、恢复和战斗动作", GOLD,
-                        "功法书只负责首次解锁；真正的重复修炼在面板或蒲团结算，并推进当前路线等级。",
-                        "按可配置的修炼面板键（默认 K）可在任何位置行一周天；自由修炼效率为 72%，仍会读取并消耗本区块灵气。",
-                        "面板按钮或默认 V 键会施展当前路线的主动功法；归元、护体、胎息和养元效果不同，并独立消耗法力与冷却。",
-                        "修行蒲团是可选增益：坐下后获得完整效率、额外聚灵、持续周天和更强的地球人恢复；只有坐着时 Shift 才用于离开。",
-                        "战斗动作：基础符箓是预先充能的一次性载体，右键只需 1 法力完成激发，释放其中灵力并获得短时间力量与抗性。"),
-                page("丹道", "5. 丹药品阶", PURPLE,
-                        "丹药是一条阶梯：每一阶都要消耗上一阶的成品，所以炼丹是渐进路线，而不是六张互不相关的配方。",
-                        "筑基丹（2 回气丹 + 2 灵晶碎片）回复量翻倍。淬体丹、云息丹、辟谷丹各推进一条路线并附带对应效果。",
-                        "破境丹（2 筑基丹 + 4 灵晶碎片）最稀有，是提升境界的唯一途径。",
-                        "辟谷丹与夜视丹也可以在普通工作台合成，这样在造出丹炉之前，丹道就已经有入口。"),
-                page("法器", "6. 灵铁法器", BLUE,
-                        "灵铁胚可打造四件法器：风灵扇、镇岳印、聚灵珠、照幽杖。",
-                        "潜行右键为法器充能，充能来自当前区块的灵气场；右键施放。储能保存在物品上，可跨存档保留。",
-                        "风灵扇推开并减速敌人；镇岳印提供抗性并震伤近敌；聚灵珠把储能转成法力；照幽杖照亮四周并标记生灵。",
-                        "灵兽：给已契约的灵兽喂灵晶碎片可提升品阶。品阶决定生命、攻击与护甲，名牌上会直接显示阶位。"),
-                page("境界", "7. 境界突破", PURPLE,
-                        "路线等级上限是 10 级，再往上追求的是境界：凡身、炼气、筑基、金丹、元婴、化神。",
-                        "破境要求所有已学路线达到对应等级（4、6、8、10），并且身上带有一枚破境丹。",
-                        "破境会消耗丹药、回满法力，并永久增加 12 点玄幻法力贡献。",
-                        "修炼面板里有“破境”按钮，会直接告诉你还差什么。"),
-                page("联动", "5. 与地球 Online 的关系", GOLD,
-                        earthLoaded
-                                ? "已连接《我的地球》：地质催化物、灵性矿物基底和导能材料可以直接放入修行设施。"
-                                : "未安装《我的地球》：当前使用原版材料回退路线，玄幻内容仍可独立游玩。",
-                        humanLoaded
-                                ? "已连接《地球人》：静修、淬体和胎息会联动疲劳与全身部位恢复。"
-                                : "未安装《地球人》：修行属性仍生效，但不会出现真实人体状态联动。",
-                        magicLoaded
-                                ? "已连接《魔幻地球》：灵力与魔力贡献相加到同一条法力值。"
-                                : "未安装《魔幻地球》：玄幻路线保持完整独立。"));
-    }
+   private int contentWidth() {
+      return this.bookLeft() + this.bookWidth() - this.contentLeft() - 20;
+   }
 
-    private static Page page(String shortTitle, String title, int color, String... lines) {
-        List<Entry> entries = new ArrayList<>();
-        for (String line : lines) {
-            entries.add(new Entry(line, line.isBlank() ? 0 : 10, INK));
-        }
-        return new Page(shortTitle, title, color, List.copyOf(entries));
-    }
+   private static List<XuanhuanHandbookScreen.Page> createPages() {
+      boolean zh = Minecraft.getInstance().getLanguageManager().getSelected().toLowerCase(Locale.ROOT).startsWith("zh");
+      return !zh
+         ? List.of(
+            page(
+               "Start",
+               "1. Ten-step survival route",
+               -9815387,
+               "1) Craft the first handbook (dirt, any planks or stone) and keep it in your hotbar.",
+               "2) Press [G] to open Cultivation, [V] for the active technique, and [L] for the progress tree.",
+               "3) Mine Spirit Stone Ore or Deepslate Spirit Stone Ore; rare Spirit Vein Nodes are stronger.",
+               "4) Study the Qi Guiding book, select Circulation, then practice a cycle or sit on a Cushion.",
+               "5) Craft and use pills as soon as their route opens; a first Breakthrough Pill is the realm gate.",
+               "6) Break through from the panel, or hold right-click with a Breakthrough Pill to eat it directly.",
+               "7) Keep a Spirit Compass: right-click water or a field, then sneak-right-click to locate a settlement.",
+               "8) Build a portable Spirit Array, then the formal 3x3 array when you have vein nodes or spring stones.",
+               "9) Study knowledge at a Research Desk; techniques are learned from jade slips/manuals and the panel.",
+               "10) Carry food, a charged talisman and a recovery pill before searching for the Astral Peak Altar."
+            ),
+            page(
+               "Qi",
+               "2. Spirit mines and five recovery routes",
+               -14329224,
+               "Ordinary and deepslate Spirit Stone Ore are the reliable early source. Rare Spirit Vein Nodes and Spirit Spring Stones are high-density nodes.",
+               "Five practical ways to raise or restore local qi: pour Spirit Spring water; place Spirit Soil and grow Spirit Herbs; install a Spirit Vein Node; form a 3x3 Spirit Array to restore depleted chunks; release a full Spirit Stone or Gather Orb back into the vein.",
+               "The field meter belongs to the chunk. A strong field reduces station costs and improves practice; depletion recovers naturally and is accelerated by a gathering array.",
+               "Use the compact HUD to watch mana and the current route while travelling."
+            ),
+            page(
+               "Techniques",
+               "3. Knowledge and techniques",
+               -13735872,
+               "Knowledge is researched in notes at a Research Desk. Techniques are learned from a jade slip/manual or by spending items and meeting realm requirements in the cultivation panel; a research note never substitutes for a technique.",
+               "Foundation: Qi Guiding (start route), Body Tempering (Spirit Iron Ingot x4 + Bone Meal x8, Realm 1), Fetal Breath (Spirit Spring Bottle x2 + Prismarine Shard x4, Realm 1), Bigu (Spirit Herb x4 + Wheat x8, Realm 1 + Herb Tasting).",
+               "Specialized: Sword-Halberd (Spirit Crystal Shard x6 + Spirit Iron Ingot x4, Realm 2 + Spirit Materials), Alchemy (Blaze Powder x4 + Spirit Herb x6, Realm 1 + Pill Refining), Talisman (Cinnabar Spirit Ink x4 + Talisman Paper x8, Realm 1 + Talisman Basics), Array (Array Rune Stone x6 + Spirit Stone x2, Realm 2 + Array Basics).",
+               "Live bonuses are shown in the panel: Sword-Halberd damage +18%~+55% and hit mana +3~8; Alchemy speed +19%~+50%, grade +20%~+65%, double yield +11%~+40%; Talisman and Array routes show their current caps there."
+            ),
+            page(
+               "Craft",
+               "4. Alchemy, talismans and arrays",
+               -6987243,
+               "The Alchemy Furnace uses true qi heat: cycle Gentle, Medium or Fierce Fire until the current temperature sits in the recipe's target band. Recipes have five quality tiers and purity/grade multipliers.",
+               "A Talisman Table draws from your own mana first. The Taiqing Talisman technique reduces that cost; a healthy local field increases stored talisman charge.",
+               "Formal Spirit Array: portable core in the centre, Spirit Soil on the four sides, and Spirit Vein Nodes or Spirit Spring Stones at the four corners.",
+               "Its four real jobs are gathering (restore depleted chunks and restore mana within 8 blocks while giving +60% practice), alchemy amplification (+10% output chance within 8 blocks), guard and seal modes."
+            ),
+            page(
+               "Compass",
+               "5. Settlements and the Astral Peak",
+               -9815387,
+               "There are five settlement types: wandering cultivator markets, spirit spring villages, beast keeper camps, sect frontier outposts and mountain spirit shrines. The Astral Peak Altar is the ancient boss landmark.",
+               "Use the Spirit Compass with a right-click in a field or water. Sneak-right-click performs a search and points to the nearest settlement or Astral Peak Altar with an eight-direction bearing, distance and particle trail.",
+               "Follow the compass in daylight, mark the route, and bring a charged implement before entering a shrine."
+            ),
+            page(
+               "Pills",
+               "6. Springs, pills and spirit beasts",
+               -14329224,
+               "Hold right-click with a Spirit Spring Bottle to drink it like a potion. Concentration can dilute in a mixture; overloading your qi causes a dangerous backlash, so stop when the meter is full.",
+               "Pills are also long-press consumables: hold right-click until the item is eaten. Breakthrough Pills work both this way and from the [G] panel.",
+               "Five spirit beasts can be tamed and contracted: Spirit Fox, Wind Wolf, Stonehorn Goat, Crystal Turtle and Ember Crane. Feed spirit crystal shards to raise a contracted beast's rank."
+            ),
+            page(
+               "Boss",
+               "7. Astral Sovereign survival summon",
+               -9815387,
+               "Find an Astral Peak Altar with the Spirit Compass, or build a formal 3x3 Spirit Array (core centre, soil sides, vein/spring corners).",
+               "Craft the Astral Summon Edict, place or find the Astral Altar Core, and right-click the altar to begin the Astral Descent ritual. Clear the arena before the final wave arrives.",
+               "Defeat the Astral Sovereign to obtain the Fangtian Star Halberd: +1.5 blocks of polearm reach, star-flare armour break and mana return on normal hits, a right-click three-hit halberd technique, and sneak-right-click Ten-Thousand Swords Heavenward.",
+               "Keep the compass, recovery pills and a charged array nearby; the fight is designed for prepared survival rather than a blind summon."
+            )
+         )
+         : List.of(
+            page(
+               "新手入门",
+               "1. 十步修真速通指南",
+               -9815387,
+               "1）首次赠书：手册可用泥土、任意木板或任意石头合成，放在快捷栏随时查阅。",
+               "2）按 [G] 打开修为面板，按 [V] 施展主动功法，按 [L] 查看进度树。",
+               "3）挖普通灵石矿或深板岩灵石矿；稀有灵脉节点提供更强灵气。",
+               "4）研读《引气诀》，在面板选中引气周天，行周天或坐蒲团打坐。",
+               "5）尽早炼制丹药推进路线；破境丹是提升境界的关键。",
+               "6）面板点击突破，或手持破境丹长按右键直接服用。",
+               "7）备好寻灵罗盘：普通右键探测灵气，潜行右键一键寻迹聚落。",
+               "8）先做便携聚灵阵，再用灵土、灵脉节点或灵泉石拼成正式 3×3。",
+               "9）学识在研究台研读笔记；功法靠玉简/功法面板消耗道具与境界参悟。",
+               "10）寻找镇岳星坛前带上食物、符箓和回气丹。"
+            ),
+            page(
+               "灵矿灵气",
+               "2. 灵矿灵气与五大恢复途径",
+               -14329224,
+               "普通灵石矿、深板岩灵石矿适合前期采集；稀有灵脉节点与灵泉石是高密度灵气来源。",
+               "提高与恢复区块灵气的五大实效途径：倒灵泉水；铺灵壤种灵草；放置灵脉节点；摆 3×3 聚灵阵恢复枯竭区块；将满蓝灵石或聚灵珠释灵归脉。",
+               "区块灵气会影响修炼和设施耗能；灵气枯竭会随时间恢复，聚灵模式可加速恢复。",
+               "左上角紧凑 HUD 会持续显示法力与当前功法。"
+            ),
+            page(
+               "知识功法",
+               "3. 知识功法与真实加成",
+               -13735872,
+               "学识在研究台研读笔记，功法靠玉简或修炼面板消耗道具+境界参悟，绝无“研究笔记直接解锁功法”。",
+               "基础吐纳：引气周天（初始）；玄铁炼体（灵铁锭×4+骨粉×8，炼气）；龟息胎息（灵泉瓶×2+海晶碎片×4，炼气）；青木辟谷（灵草×4+小麦×8，炼气+尝草学识）。",
+               "专精道法：紫霄剑戟（灵晶碎片×6+灵铁锭×4，筑基+灵材学识）；九转丹火（烈焰粉×4+灵草×6，炼气+炼丹学识）；太清灵符（朱砂灵墨×4+符纸×8，炼气+符道学识）；河图衍阵（阵纹石×6+灵石×2，筑基+阵道学识）。",
+               "面板会显示真实上限：剑戟伤害 +18%~+55%、命中回灵 +3~8；丹道提速 +19%~+50%、升品率 20%~65%、双丹率 11%~40%；符道与阵道显示当前等级实时值。"
+            ),
+            page(
+               "丹符阵法",
+               "4. 丹符阵法实战",
+               -6987243,
+               "真元控火炼丹：切换文火/中火/武火，对齐配方温区；丹药有五阶品阶与纯度倍率，火候过低或过旺都会影响成丹。",
+               "符案优先消耗自身法力执笔画符；太清灵符诀可减免消耗，环境灵气会提高符箓蓄灵。",
+               "正式 3×3 聚灵阵摆法：中心聚灵阵，四边铺灵壤，四角放灵脉节点或灵泉石。",
+               "四大真实效果：聚灵恢复枯竭并为 8 格内回灵和修炼 +60%；炼丹模式为 8 格内丹炉 +10% 成丹率；护山警戒；封禁减速敌害。"
+            ),
+            page(
+               "聚落寻迹",
+               "5. 聚落寻迹与镇岳星坛",
+               -9815387,
+               "五类修真聚落：散修坊市、灵泉村、灵兽看守营、宗门边陲哨站、山灵神祠；镇岳星坛是远古首领地标。",
+               "寻灵罗盘普通右键探测田野/水域；潜行右键一键寻迹最近聚落或镇岳星坛，显示 8 方位、距离并以粒子指引。",
+               "白天沿指引行进并留下路标，进入神祠前先充能法器。"
+            ),
+            page(
+               "灵泉灵兽",
+               "6. 灵泉灵兽与丹药",
+               -14329224,
+               "灵泉水瓶长按饮用，像喝药水一样！混合会稀释浓度，过载会反噬，满蓝时请停止。",
+               "丹药同样可以长按右键服用；破境丹既可直接吃，也可在 [G] 修为面板突破。",
+               "五类灵兽可驯服与契约：灵狐、风狼、石角羊、晶龟、炎鹤。契约后喂灵晶碎片可提升品阶。"
+            ),
+            page(
+               "镇岳星君",
+               "7. 镇岳星君生存召唤全攻略",
+               -9815387,
+               "用寻灵罗盘找到镇岳星坛，或建造正式 3×3 聚灵阵（中心阵眼、四边灵壤、四角灵脉/灵泉石）。",
+               "合成「镇岳唤星令」，将镇岳祭坛核心放好并右键祭坛开启天星降临仪式；清理场地，准备回气丹和已充能法器。",
+               "击败镇岳星君掉落绝世神兵「方天星辰戟」：+1.5 格长柄距离，平A星芒破甲回灵，右键三连戟技，潜行右键「万剑天罡」大招。",
+               "带上罗盘、恢复丹药并让聚灵阵保持运行；这是为生存准备的终局战。"
+            )
+         );
+   }
 
-    private static String tr(String key, Object... args) {
-        String raw = Language.getInstance().getOrDefault(key);
-        return args.length == 0 ? raw : String.format(Locale.ROOT, raw, args);
-    }
+   private static XuanhuanHandbookScreen.Page page(String shortTitle, String title, int color, String... lines) {
+      List<XuanhuanHandbookScreen.Entry> entries = new ArrayList<>();
 
-    private record Page(String shortTitle, String title, int color, List<Entry> entries) {
-    }
+      for (String line : lines) {
+         entries.add(new XuanhuanHandbookScreen.Entry(line, line.isBlank() ? 0 : 10, -13950697));
+      }
 
-    private record Entry(String text, int indent, int color) {
-    }
+      return new XuanhuanHandbookScreen.Page(shortTitle, title, color, List.copyOf(entries));
+   }
 
-    private record Line(FormattedCharSequence text, int indent, int color, boolean blank) {
-    }
+   private static String tr(String key, Object... args) {
+      String raw = Language.getInstance().getOrDefault(key);
+      return args.length == 0 ? raw : String.format(Locale.ROOT, raw, args);
+   }
+
+   private Component fitted(Component value, int width) {
+      String text = value.getString();
+      return (Component)(this.font.width(text) <= width
+         ? value
+         : Component.literal(this.font.plainSubstrByWidth(text, Math.max(0, width - this.font.width("..."))) + "..."));
+   }
+
+   private record Entry(String text, int indent, int color) {
+   }
+
+   private record Line(FormattedCharSequence text, int indent, int color, boolean blank) {
+   }
+
+   private record Page(String shortTitle, String title, int color, List<XuanhuanHandbookScreen.Entry> entries) {
+   }
 }

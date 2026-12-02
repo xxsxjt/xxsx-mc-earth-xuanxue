@@ -1,0 +1,20 @@
+{
+  "display": {
+    "icon": {
+      "id": "earth_xuanxue:foundation_pill"
+    },
+    "title": {
+      "translate": "advancement.earth_xuanxue.foundation_realm.title"
+    },
+    "description": {
+      "translate": "advancement.earth_xuanxue.foundation_realm.desc"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "foundation_realm": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "earth_xuanxue:xuanxue/qi_initiation"
+}

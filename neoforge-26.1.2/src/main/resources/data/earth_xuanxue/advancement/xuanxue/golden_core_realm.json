@@ -1,0 +1,20 @@
+{
+  "display": {
+    "icon": {
+      "id": "earth_xuanxue:breakthrough_pill"
+    },
+    "title": {
+      "translate": "advancement.earth_xuanxue.golden_core_realm.title"
+    },
+    "description": {
+      "translate": "advancement.earth_xuanxue.golden_core_realm.desc"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "golden_core_realm": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "earth_xuanxue:xuanxue/master_school_art"
+}

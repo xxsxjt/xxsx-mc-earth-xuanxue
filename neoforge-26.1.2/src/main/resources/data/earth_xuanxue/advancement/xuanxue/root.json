@@ -1,0 +1,56 @@
+{
+  "display": {
+    "icon": {
+      "id": "earth_xuanxue:xuanhuan_handbook"
+    },
+    "title": {
+      "translate": "advancement.earth_xuanxue.root.title"
+    },
+    "description": {
+      "translate": "advancement.earth_xuanxue.root.desc"
+    },
+    "frame": "task",
+    "background": "earth_xuanxue:block/spirit_stone_ore",
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has_handbook": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "earth_xuanxue:xuanhuan_handbook"
+          }
+        ]
+      }
+    },
+    "has_shard": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "earth_xuanxue:spirit_crystal_shard"
+          }
+        ]
+      }
+    },
+    "has_raw": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "earth_xuanxue:spirit_stone_raw"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_handbook",
+      "has_shard",
+      "has_raw"
+    ]
+  ]
+}

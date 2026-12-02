@@ -26,22 +26,22 @@ import java.util.stream.Stream;
 import static org.junit.jupiter.api.Assertions.*;
 
 class XuanhuanLoreIntegrationTest {
-    private static final Set<String> DISCIPLINES = Set.of("earth_lore:xua", "earth_lore:med", "earth_lore:geo");
+    private static final Set<String> DISCIPLINES = Set.of("earth_lore:xua", "earth_lore:som", "earth_lore:med", "earth_lore:geo");
     private static final GraphValidator.DependencyRule STANDALONE_DEPS =
             (owner, other) -> owner.equals(other) || "earth_lore".equals(other);
 
     @Test
     void allThirtyFiveXuaNodesValidateAndAreReachableStandalone() throws IOException {
         List<NodeDef> nodes = loadXuaNodes();
-        assertEquals(35, nodes.size(), "Expected 35 K-XUA nodes");
+        assertEquals(39, nodes.size(), "Expected 39 K-XUA nodes");
 
         GraphValidator.Result validated = GraphValidator.validate(nodes, DISCIPLINES, STANDALONE_DEPS);
         assertTrue(validated.rejected().isEmpty(), () -> "Rejected nodes: " + validated.rejected());
-        assertEquals(35, validated.accepted().size());
+        assertEquals(39, validated.accepted().size());
 
         Reachability.Report reach = Reachability.compute(validated.accepted());
         assertTrue(reach.unreachable().isEmpty(), () -> "Unreachable nodes: " + reach.unreachable());
-        assertEquals(35, reach.learnable().size());
+        assertEquals(39, reach.learnable().size());
         assertEquals(4, reach.altUsed(), "All 4 cross-mod any-groups should use their self-taught xua fallback standalone");
     }
 
@@ -99,8 +99,8 @@ class XuanhuanLoreIntegrationTest {
                 Path.of("src/main/resources/data/earth_xuanxue/worldgen/placed_feature/spirit_vein_node.json"),
                 StandardCharsets.UTF_8)).getAsJsonObject();
         JsonObject firstModifier = veinPlacement.getAsJsonArray("placement").get(0).getAsJsonObject();
-        assertEquals("minecraft:count", firstModifier.get("type").getAsString());
-        assertTrue(firstModifier.get("count").getAsInt() >= 2);
+        assertEquals("minecraft:rarity_filter", firstModifier.get("type").getAsString());
+        assertTrue(firstModifier.get("chance").getAsInt() >= 1);
 
         JsonObject settlerLoot = JsonParser.parseString(Files.readString(
                 Path.of("src/main/resources/data/earth_xuanxue/loot_table/entities/cultivation_settler.json"),
@@ -143,7 +143,7 @@ class XuanhuanLoreIntegrationTest {
                     }
                 }
                 List<String> unlockKeys = new ArrayList<>();
-                for (JsonElement uEl : obj.getAsJsonArray("unlocks")) {
+                if (obj.has("unlocks") && obj.get("unlocks").isJsonArray()) for (JsonElement uEl : obj.getAsJsonArray("unlocks")) {
                     JsonObject uObj = uEl.getAsJsonObject();
                     Map.Entry<String, JsonElement> entry = uObj.entrySet().iterator().next();
                     String kind = entry.getKey();

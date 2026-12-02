@@ -1,0 +1,7 @@
+{
+  "type": "earth_xuanxue:xuanhuan_settlement",
+  "settlement_type": "spirit_beast_keeper_camp",
+  "biomes": "#earth_xuanxue:has_structure/xuanxue_settlements",
+  "spawn_overrides": {},
+  "step": "surface_structures"
+}

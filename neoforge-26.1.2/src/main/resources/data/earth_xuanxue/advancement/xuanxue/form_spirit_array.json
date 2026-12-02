@@ -1,0 +1,29 @@
+{
+  "display": {
+    "icon": {
+      "id": "earth_xuanxue:spirit_array_core"
+    },
+    "title": {
+      "translate": "advancement.earth_xuanxue.form_spirit_array.title"
+    },
+    "description": {
+      "translate": "advancement.earth_xuanxue.form_spirit_array.desc"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "obtain_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "earth_xuanxue:spirit_array_core"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "earth_xuanxue:xuanxue/inscribe_talisman"
+}
