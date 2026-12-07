@@ -71,7 +71,14 @@ class SettlementWorldgenSignSafetyTest {
 
         String buildGradle = Files.readString(Path.of("build.gradle"));
         String modsToml = Files.readString(Path.of("src/main/resources/META-INF/neoforge.mods.toml"));
-        assertTrue(buildGradle.contains("version = '0.10.1'"), "build.gradle must be 0.10.1");
-        assertTrue(modsToml.contains("version=\"0.10.1\""), "neoforge.mods.toml must match 0.10.1");
+        assertTrue(buildGradle.contains("version = '0.11.0'"), "build.gradle must be 0.11.0");
+        assertTrue(modsToml.contains("version=\"0.11.0\""), "neoforge.mods.toml must match 0.11.0");
+        for (String removed : List.of(
+                "grainfast_pill_simple.json", "nightsight_pill_simple.json",
+                "fire_talisman_crafting.json", "wind_talisman_crafting.json", "seal_talisman_crafting.json",
+                "spirit_crystal_shard.json", "spirit_crystal_shard_from_earth_catalyst.json")) {
+            assertFalse(Files.exists(Path.of("src/main/resources/data/earth_xuanxue/recipe/" + removed)),
+                    "Stage 9 bypass recipe must stay removed: " + removed);
+        }
     }
 }
