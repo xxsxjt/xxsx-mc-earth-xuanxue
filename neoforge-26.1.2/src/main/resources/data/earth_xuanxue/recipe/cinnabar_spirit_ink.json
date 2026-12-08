@@ -11,7 +11,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "minecraft:redstone",
+    "minecraft:red_dye",
     "minecraft:ink_sac",
     "earth_xuanxue:spirit_crystal_shard"
   ],

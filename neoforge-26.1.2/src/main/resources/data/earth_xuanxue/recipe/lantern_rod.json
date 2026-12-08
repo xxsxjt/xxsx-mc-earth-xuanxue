@@ -3,9 +3,8 @@
   "category": "equipment",
   "ingredients": [
     "earth_xuanxue:spirit_iron_blank",
-    "minecraft:glowstone_dust",
-    "minecraft:glowstone_dust",
-    "minecraft:glowstone_dust"
+    "minecraft:lantern",
+    "earth_xuanxue:spirit_crystal_shard"
   ],
   "result": {
     "id": "earth_xuanxue:lantern_rod",

@@ -10,7 +10,7 @@
   "ingredients": [
     "#earth_core:spiritual_mineral_substrates",
     "minecraft:ink_sac",
-    "minecraft:redstone"
+    "minecraft:red_dye"
   ],
   "result": {
     "id": "earth_xuanxue:cinnabar_spirit_ink",
