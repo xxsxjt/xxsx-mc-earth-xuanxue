@@ -1,5 +1,6 @@
 package com.xxsx.earth.xuanxue.client.renderer;
 
+import net.minecraft.world.phys.AABB;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -36,6 +37,12 @@ public class XuanhuanMachineBlockEntityRenderer
     private static final int FULLBRIGHT = 0x00F000F0;
 
     public XuanhuanMachineBlockEntityRenderer(BlockEntityRendererProvider.Context context) {
+    }
+
+
+    @Override
+    public AABB getRenderBoundingBox(XuanhuanMachineBlockEntity blockEntity) {
+        return new AABB(blockEntity.getBlockPos()).inflate(0.5D, 1.25D, 0.5D);
     }
 
     @Override

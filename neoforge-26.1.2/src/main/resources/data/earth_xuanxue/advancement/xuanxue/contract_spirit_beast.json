@@ -16,5 +16,8 @@
       "trigger": "minecraft:impossible"
     }
   },
-  "parent": "earth_xuanxue:xuanxue/drink_spirit_spring"
+  "parent": "earth_xuanxue:xuanxue/drink_spirit_spring",
+  "rewards": {
+    "experience": 100
+  }
 }

@@ -1250,5 +1250,7 @@
   "screen.earth_xuanxue.technique.body_tempering": "Body Tempering: Fatigue recovery, damage mitigation & vitality",
   "screen.earth_xuanxue.technique.fetal_breath": "Fetal Breath: Extended underwater breathing & breath capacity",
   "screen.earth_xuanxue.technique.bigu": "Bigu Fasting: Slower hunger drain & steady metabolism",
-  "screen.earth_xuanxue.breakthrough_pill_hint": " · Hold Right-Click with Breakthrough Pill to consume"
+  "screen.earth_xuanxue.breakthrough_pill_hint": " · Hold Right-Click with Breakthrough Pill to consume",
+  "screen.earth_xuanxue.technique.talisman_art": "Talisman mana cost -23%~50% · Talisman Power +%s%% (+30%~+80%)",
+  "screen.earth_xuanxue.technique.array_art": "Qi Gathering Speed +%s%% (+31%~+85%) · Depletion -21%~50%"
 }

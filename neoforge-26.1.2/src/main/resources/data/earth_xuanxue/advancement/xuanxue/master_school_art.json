@@ -16,5 +16,8 @@
       "trigger": "minecraft:impossible"
     }
   },
-  "parent": "earth_xuanxue:xuanxue/foundation_realm"
+  "parent": "earth_xuanxue:xuanxue/foundation_realm",
+  "rewards": {
+    "experience": 100
+  }
 }

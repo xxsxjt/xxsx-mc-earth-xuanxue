@@ -71,8 +71,8 @@ class SettlementWorldgenSignSafetyTest {
 
         String buildGradle = Files.readString(Path.of("build.gradle"));
         String modsToml = Files.readString(Path.of("src/main/resources/META-INF/neoforge.mods.toml"));
-        assertTrue(buildGradle.contains("version = '0.12.1'"), "build.gradle must be 0.11.0");
-        assertTrue(modsToml.contains("version=\"0.12.1\""), "neoforge.mods.toml must match 0.11.0");
+        assertTrue(buildGradle.contains("version = '0.12.2'"), "build.gradle must be 0.11.0");
+        assertTrue(modsToml.contains("version=\"0.12.2\""), "neoforge.mods.toml must match 0.11.0");
         for (String removed : List.of(
                 "grainfast_pill_simple.json", "nightsight_pill_simple.json",
                 "fire_talisman_crafting.json", "wind_talisman_crafting.json", "seal_talisman_crafting.json",

@@ -268,8 +268,8 @@ public class CultivationScreen extends Screen {
          case ALCHEMY_ART -> Component.literal(
             "炼丹提速 当前 +" + this.pct(TechniqueBonusPolicy.alchemySpeedMultiplier(actual)) + "%（+19%~+50%） · 升品率 20%~65% · 双丹率 11%~40%"
          );
-         case TALISMAN_ART -> Component.literal("画符耗法减免 23%~50% · 符威 当前 +" + this.pct(TechniqueBonusPolicy.talismanPowerMultiplier(actual)) + "%（+30%~+80%）");
-         case ARRAY_ART -> Component.literal("聚灵速度 当前 +" + this.pct(TechniqueBonusPolicy.arraySpeedMultiplier(actual)) + "%（+31%~+85%） · 枯竭减免 21%~50%");
+         case TALISMAN_ART -> Component.translatable("screen.earth_xuanxue.technique.talisman_art", this.pct(TechniqueBonusPolicy.talismanPowerMultiplier(actual)));
+         case ARRAY_ART -> Component.translatable("screen.earth_xuanxue.technique.array_art", this.pct(TechniqueBonusPolicy.arraySpeedMultiplier(actual)));
          case CIRCULATION -> Component.translatable("screen.earth_xuanxue.technique.circulation");
          case BODY_TEMPERING -> Component.translatable("screen.earth_xuanxue.technique.body_tempering");
          case FETAL_BREATH -> Component.translatable("screen.earth_xuanxue.technique.fetal_breath");

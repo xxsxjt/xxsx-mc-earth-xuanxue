@@ -16,5 +16,8 @@
       "trigger": "minecraft:impossible"
     }
   },
-  "parent": "earth_xuanxue:xuanxue/discover_settlement"
+  "parent": "earth_xuanxue:xuanxue/discover_settlement",
+  "rewards": {
+    "experience": 40
+  }
 }

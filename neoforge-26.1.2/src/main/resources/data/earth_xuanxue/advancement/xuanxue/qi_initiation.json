@@ -16,5 +16,8 @@
       "trigger": "minecraft:impossible"
     }
   },
-  "parent": "earth_xuanxue:xuanxue/mine_spirit_ore"
+  "parent": "earth_xuanxue:xuanxue/mine_spirit_ore",
+  "rewards": {
+    "experience": 40
+  }
 }

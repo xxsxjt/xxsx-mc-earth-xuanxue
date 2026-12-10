@@ -52,5 +52,8 @@
       "has_shard",
       "has_raw"
     ]
-  ]
+  ],
+  "rewards": {
+    "experience": 20
+  }
 }

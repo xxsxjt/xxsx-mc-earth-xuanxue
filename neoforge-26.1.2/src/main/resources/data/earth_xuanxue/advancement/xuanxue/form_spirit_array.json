@@ -25,5 +25,8 @@
       }
     }
   },
-  "parent": "earth_xuanxue:xuanxue/inscribe_talisman"
+  "parent": "earth_xuanxue:xuanxue/inscribe_talisman",
+  "rewards": {
+    "experience": 100
+  }
 }

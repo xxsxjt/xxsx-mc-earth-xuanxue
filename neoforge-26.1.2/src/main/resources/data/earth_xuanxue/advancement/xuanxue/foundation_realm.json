@@ -16,5 +16,8 @@
       "trigger": "minecraft:impossible"
     }
   },
-  "parent": "earth_xuanxue:xuanxue/qi_initiation"
+  "parent": "earth_xuanxue:xuanxue/qi_initiation",
+  "rewards": {
+    "experience": 100
+  }
 }

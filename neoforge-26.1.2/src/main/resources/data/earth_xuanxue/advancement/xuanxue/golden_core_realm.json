@@ -16,5 +16,8 @@
       "trigger": "minecraft:impossible"
     }
   },
-  "parent": "earth_xuanxue:xuanxue/master_school_art"
+  "parent": "earth_xuanxue:xuanxue/master_school_art",
+  "rewards": {
+    "experience": 250
+  }
 }

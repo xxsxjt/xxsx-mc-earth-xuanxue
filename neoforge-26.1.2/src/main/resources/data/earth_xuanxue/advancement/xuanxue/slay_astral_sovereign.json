@@ -27,5 +27,8 @@
       }
     }
   },
-  "parent": "earth_xuanxue:xuanxue/forge_star_edict"
+  "parent": "earth_xuanxue:xuanxue/forge_star_edict",
+  "rewards": {
+    "experience": 250
+  }
 }

@@ -16,5 +16,8 @@
       "trigger": "minecraft:impossible"
     }
   },
-  "parent": "earth_xuanxue:xuanxue/root"
+  "parent": "earth_xuanxue:xuanxue/root",
+  "rewards": {
+    "experience": 100
+  }
 }

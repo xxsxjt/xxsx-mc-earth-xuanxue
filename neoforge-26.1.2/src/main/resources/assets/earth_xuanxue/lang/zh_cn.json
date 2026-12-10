@@ -1250,5 +1250,7 @@
   "screen.earth_xuanxue.technique.body_tempering": "淬体：疲劳消退、战斗承伤与体魄修复",
   "screen.earth_xuanxue.technique.fetal_breath": "胎息：水下换气与屏息时间提升",
   "screen.earth_xuanxue.technique.bigu": "辟谷：饱食维持与代谢消耗降低",
-  "screen.earth_xuanxue.breakthrough_pill_hint": " · 破境丹可手持长按右键直接服用"
+  "screen.earth_xuanxue.breakthrough_pill_hint": " · 破境丹可手持长按右键直接服用",
+  "screen.earth_xuanxue.technique.talisman_art": "画符耗法减免 23%~50% · 符威 当前 +%s%%（+30%~+80%）",
+  "screen.earth_xuanxue.technique.array_art": "聚灵速度 当前 +%s%%（+31%~+85%） · 枯竭减免 21%~50%"
 }

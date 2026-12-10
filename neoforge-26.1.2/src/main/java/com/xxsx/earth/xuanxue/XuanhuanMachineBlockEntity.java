@@ -1,5 +1,7 @@
 package com.xxsx.earth.xuanxue;
 
+import net.minecraft.world.WorldlyContainer;
+import org.jetbrains.annotations.Nullable;
 import com.xxsx.earth.xuanxue.particle.XuanhuanParticles;
 import java.util.ArrayList;
 import java.util.List;
@@ -36,7 +38,24 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-public class XuanhuanMachineBlockEntity extends BaseContainerBlockEntity {
+public class XuanhuanMachineBlockEntity extends BaseContainerBlockEntity implements WorldlyContainer {
+   private static final int[] SLOTS_INPUT = { 0, 1 };
+   private static final int[] SLOTS_OUTPUT = { 2, 3, 4 };
+
+   @Override
+   public int[] getSlotsForFace(Direction side) {
+      return side == Direction.DOWN ? SLOTS_OUTPUT : SLOTS_INPUT;
+   }
+
+   @Override
+   public boolean canPlaceItemThroughFace(int index, ItemStack stack, @Nullable Direction direction) {
+      return direction != Direction.DOWN && index < 2;
+   }
+
+   @Override
+   public boolean canTakeItemThroughFace(int index, ItemStack stack, Direction direction) {
+      return direction == Direction.DOWN && index >= 2;
+   }
    public static final int SLOT_PRIMARY = 0;
    public static final int SLOT_CATALYST = 1;
    public static final int INPUT_SLOT_COUNT = 2;

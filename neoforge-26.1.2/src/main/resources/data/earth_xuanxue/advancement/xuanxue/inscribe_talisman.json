@@ -28,5 +28,8 @@
       }
     }
   },
-  "parent": "earth_xuanxue:xuanxue/brew_first_pill"
+  "parent": "earth_xuanxue:xuanxue/brew_first_pill",
+  "rewards": {
+    "experience": 40
+  }
 }
