@@ -4,7 +4,7 @@ license="AGPL-3.0-only"
 
 [[mods]]
 modId="earth_xuanxue"
-version="0.12.3"
+version="0.12.4"
 displayName="地球：玄学 (Earth: Xuanxue)"
 logoFile="logo.png"
 description='''
