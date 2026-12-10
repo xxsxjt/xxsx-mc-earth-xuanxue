@@ -3,7 +3,7 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.148'
 }
 
-version = '0.12.2'
+version = '0.12.3'
 group = 'com.xxsx.earth.xuanxue'
 base.archivesName = 'earth-xuanxue-neoforge-26.1.2'
 

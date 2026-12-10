@@ -141,10 +141,7 @@ public class XuanhuanMachineBlock extends Block implements EntityBlock {
 
     @Override
     protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
-        if (level.getBlockEntity(pos) instanceof XuanhuanMachineBlockEntity machine) {
-            Containers.dropContents(level, pos, (Container) machine);
-            level.updateNeighbourForOutputSignal(pos, this);
-        }
+        level.updateNeighbourForOutputSignal(pos, this);
         super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
     }
    private static final VoxelShape XUAN_STATION_SHAPE = Block.box(1.0D, 0.0D, 1.0D, 15.0D, 15.0D, 15.0D);
