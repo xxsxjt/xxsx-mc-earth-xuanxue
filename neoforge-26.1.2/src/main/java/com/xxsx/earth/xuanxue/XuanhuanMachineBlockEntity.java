@@ -119,6 +119,25 @@ public class XuanhuanMachineBlockEntity extends BaseContainerBlockEntity {
       }
    };
    private NonNullList<ItemStack> items = NonNullList.withSize(5, ItemStack.EMPTY);
+
+   @Override
+   public void setChanged() {
+      super.setChanged();
+      if (this.level != null && !this.level.isClientSide()) {
+         this.level.sendBlockUpdated(this.worldPosition, this.getBlockState(), this.getBlockState(), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+      }
+   }
+
+   @Override
+   public net.minecraft.nbt.CompoundTag getUpdateTag(net.minecraft.core.HolderLookup.Provider registries) {
+      return this.saveWithoutMetadata(registries);
+   }
+
+   @org.jetbrains.annotations.Nullable
+   @Override
+   public net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> getUpdatePacket() {
+      return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);
+   }
    private int progress;
    private XuanhuanMachineBlockEntity.RedstoneMode redstoneMode = XuanhuanMachineBlockEntity.RedstoneMode.ALWAYS;
    private boolean active;
@@ -378,7 +397,7 @@ public class XuanhuanMachineBlockEntity extends BaseContainerBlockEntity {
                serverLevelx.sendParticles(
                   XuanhuanParticles.QI_MOTE.get(), onlineOwner.getX(), onlineOwner.getY() + 1.0, onlineOwner.getZ(), 6, 0.25, 0.35, 0.25, 0.015
                );
-               onlineOwner.sendSystemMessage(Component.literal("Your cultivation mana steadies the craft.").withStyle(ChatFormatting.AQUA));
+               onlineOwner.sendSystemMessage(Component.translatable("msg.earth_xuanxue.mana_steadies_craft").withStyle(ChatFormatting.AQUA));
             }
          } else if (this.kind() == XuanhuanMachineBlock.Kind.TALISMAN_TABLE) {
             Spirituality.consumeField(level, pos, 24.0);

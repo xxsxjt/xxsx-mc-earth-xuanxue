@@ -1244,5 +1244,11 @@
   "screen.earth_xuanxue.array.structure.portable": "Portable Array Core (Place a 3x3 Spirit Stone base to form the array)",
   "screen.earth_xuanxue.furnace.fire_band.gentle": "Gentle Flame (Low-tier / delicate herbs)",
   "screen.earth_xuanxue.furnace.fire_band.medium": "Medium Flame (Standard pills)",
-  "screen.earth_xuanxue.furnace.fire_band.fierce": "Fierce Flame (High-tier / breakthrough pills)"
+  "screen.earth_xuanxue.furnace.fire_band.fierce": "Fierce Flame (High-tier / breakthrough pills)",
+  "msg.earth_xuanxue.mana_steadies_craft": "Your cultivation mana steadies the craft.",
+  "screen.earth_xuanxue.technique.circulation": "Circulation: Mana regeneration & spiritual qi absorption",
+  "screen.earth_xuanxue.technique.body_tempering": "Body Tempering: Fatigue recovery, damage mitigation & vitality",
+  "screen.earth_xuanxue.technique.fetal_breath": "Fetal Breath: Extended underwater breathing & breath capacity",
+  "screen.earth_xuanxue.technique.bigu": "Bigu Fasting: Slower hunger drain & steady metabolism",
+  "screen.earth_xuanxue.breakthrough_pill_hint": " · Hold Right-Click with Breakthrough Pill to consume"
 }

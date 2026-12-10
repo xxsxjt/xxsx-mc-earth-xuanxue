@@ -270,10 +270,10 @@ public class CultivationScreen extends Screen {
          );
          case TALISMAN_ART -> Component.literal("画符耗法减免 23%~50% · 符威 当前 +" + this.pct(TechniqueBonusPolicy.talismanPowerMultiplier(actual)) + "%（+30%~+80%）");
          case ARRAY_ART -> Component.literal("聚灵速度 当前 +" + this.pct(TechniqueBonusPolicy.arraySpeedMultiplier(actual)) + "%（+31%~+85%） · 枯竭减免 21%~50%");
-         case CIRCULATION -> Component.literal("基础周天：法力恢复与灵气吸收");
-         case BODY_TEMPERING -> Component.literal("淬体：疲劳消退、战斗承伤与体魄修复");
-         case FETAL_BREATH -> Component.literal("胎息：水下换气与屏息时间提升");
-         case BIGU -> Component.literal("辟谷：饱食维持与代谢消耗降低");
+         case CIRCULATION -> Component.translatable("screen.earth_xuanxue.technique.circulation");
+         case BODY_TEMPERING -> Component.translatable("screen.earth_xuanxue.technique.body_tempering");
+         case FETAL_BREATH -> Component.translatable("screen.earth_xuanxue.technique.fetal_breath");
+         case BIGU -> Component.translatable("screen.earth_xuanxue.technique.bigu");
       };
    }
 
@@ -374,7 +374,7 @@ public class CultivationScreen extends Screen {
                         Component.translatable("item.earth_xuanxue.breakthrough_pill")
                      )
                      .copy()
-                     .append(Component.literal(" · 破境丹可手持长按右键直接服用"))
+                     .append(Component.translatable("screen.earth_xuanxue.breakthrough_pill_hint"))
                )
             );
       }

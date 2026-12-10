@@ -1244,5 +1244,11 @@
   "screen.earth_xuanxue.array.structure.portable": "单机简易阵盘（铺设 3×3 灵石底座可升级正式大阵）",
   "screen.earth_xuanxue.furnace.fire_band.gentle": "文火（低阶/温和药材）",
   "screen.earth_xuanxue.furnace.fire_band.medium": "武火（常规丹药）",
-  "screen.earth_xuanxue.furnace.fire_band.fierce": "猛火（高阶/破境丹药）"
+  "screen.earth_xuanxue.furnace.fire_band.fierce": "猛火（高阶/破境丹药）",
+  "msg.earth_xuanxue.mana_steadies_craft": "你的修为真元稳住了本次炼制进程。",
+  "screen.earth_xuanxue.technique.circulation": "基础周天：法力恢复与灵气吸收",
+  "screen.earth_xuanxue.technique.body_tempering": "淬体：疲劳消退、战斗承伤与体魄修复",
+  "screen.earth_xuanxue.technique.fetal_breath": "胎息：水下换气与屏息时间提升",
+  "screen.earth_xuanxue.technique.bigu": "辟谷：饱食维持与代谢消耗降低",
+  "screen.earth_xuanxue.breakthrough_pill_hint": " · 破境丹可手持长按右键直接服用"
 }
