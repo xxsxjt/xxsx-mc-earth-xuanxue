@@ -16,7 +16,10 @@ import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
+import java.util.ArrayList;
+import net.minecraft.ChatFormatting;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
 import org.anti_ad.mc.ipn.api.IPNPlayerSideOnly;
 
 @IPNPlayerSideOnly
@@ -29,7 +32,14 @@ public class XuanhuanMachineScreen extends AbstractContainerScreen<XuanhuanMachi
    private static final int WARNING = -6411236;
    private static final int OK = -15047116;
    private static final int MUTED = -10857912;
+   private static final int GUIDE_PER_PAGE = 5;
    private Button fireModeButton;
+   private boolean showGuide;
+   private int guidePage;
+   private Button guidePrevBtn;
+   private Button guideNextBtn;
+   private ItemStack hoveredGuideStack = ItemStack.EMPTY;
+   private XuanhuanMachineBlock.Recipe hoveredGuideRecipe;
 
    public XuanhuanMachineScreen(XuanhuanMachineMenu menu, Inventory inventory, Component title) {
       super(menu, inventory, title, 300, 166);
@@ -46,6 +56,20 @@ public class XuanhuanMachineScreen extends AbstractContainerScreen<XuanhuanMachi
          this.onClose();
          XuanhuanEarthClient.openHandbook();
       }).bounds(this.leftPos + 136, this.topPos + 4, 34, 12).build());
+      this.addRenderableWidget(Button.builder(Component.literal("?"), button -> {
+         this.showGuide = !this.showGuide;
+         this.guidePage = 0;
+         this.updateGuideButtons();
+      }).bounds(this.leftPos + 172, this.topPos + 4, 14, 12).build());
+      this.guidePrevBtn = this.addRenderableWidget(Button.builder(Component.literal("<"), b -> {
+         if (this.guidePage > 0) this.guidePage--;
+         this.updateGuideButtons();
+      }).bounds(this.leftPos + 206, this.topPos + 146, 20, 14).build());
+      this.guideNextBtn = this.addRenderableWidget(Button.builder(Component.literal(">"), b -> {
+         if (this.guidePage + 1 < this.totalGuidePages()) this.guidePage++;
+         this.updateGuideButtons();
+      }).bounds(this.leftPos + 274, this.topPos + 146, 20, 14).build());
+      this.updateGuideButtons();
       switch (this.menu.kind()) {
          case ALCHEMY_FURNACE:
             this.fireModeButton = this.addRenderableWidget(
@@ -110,7 +134,13 @@ public class XuanhuanMachineScreen extends AbstractContainerScreen<XuanhuanMachi
             this.drawArrayMotif(g, tex, progress);
       }
 
-      this.drawInfoPanel(g);
+      if (!this.showGuide) {
+         this.drawInfoPanel(g);
+      } else {
+         g.fill(x + 202, y, x + 300, y + this.imageHeight, 0xFF3E352B);
+         g.fill(x + 204, y + 2, x + 298, y + this.imageHeight - 2, 0xFF1D1B18);
+         g.outline(x + 202, y, 98, this.imageHeight, 0xFF191512);
+      }
       boolean ok = this.menu.processState() == XuanhuanMachineBlockEntity.ProcessState.RUNNING;
       int lampSrcX = ok ? 204 : 214;
       int lampSrcY = this.menu.kind() == XuanhuanMachineBlock.Kind.ALCHEMY_FURNACE ? 32 : 42;
@@ -178,6 +208,11 @@ public class XuanhuanMachineScreen extends AbstractContainerScreen<XuanhuanMachi
       this.drawSideTabIcons(g);
       this.drawControlLabels(g);
       this.drawStatusLine(g);
+      this.hoveredGuideStack = ItemStack.EMPTY;
+      this.hoveredGuideRecipe = null;
+      if (this.showGuide) {
+         this.drawRecipeGuide(g, mouseX, mouseY);
+      }
       this.drawTooltips(g, mouseX, mouseY);
    }
 
@@ -338,7 +373,94 @@ public class XuanhuanMachineScreen extends AbstractContainerScreen<XuanhuanMachi
       return XuanhuanMachineBlock.findRecipe(this.menu.kind(), this.menu.getSlot(0).getItem(), this.menu.getSlot(1).getItem());
    }
 
+   private List<XuanhuanMachineBlock.Recipe> guideRecipes() {
+      return XuanhuanMachineBlock.recipesFor(this.menu.kind());
+   }
+
+   private int totalGuidePages() {
+      return Math.max(1, (this.guideRecipes().size() + GUIDE_PER_PAGE - 1) / GUIDE_PER_PAGE);
+   }
+
+   private void updateGuideButtons() {
+      if (this.guidePrevBtn == null || this.guideNextBtn == null) return;
+      this.guidePrevBtn.visible = this.showGuide;
+      this.guideNextBtn.visible = this.showGuide;
+      this.guidePrevBtn.active = this.guidePage > 0;
+      this.guideNextBtn.active = this.guidePage + 1 < this.totalGuidePages();
+   }
+
+   private void drawRecipeGuide(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+      int gx = this.leftPos + 204;
+      int gy = this.topPos;
+      g.text(this.font, Component.translatable("screen.earth_xuanxue.guide.title"), gx + 4, gy + 6, 0xFFEBD9B4, false);
+      g.fill(gx + 2, gy + 17, gx + 92, gy + 18, 0xFF5A4E3C);
+
+      List<XuanhuanMachineBlock.Recipe> recipes = this.guideRecipes();
+      if (recipes.isEmpty()) {
+         g.text(this.font, Component.translatable("screen.earth_xuanxue.guide.empty"), gx + 6, gy + 30, MUTED, false);
+         return;
+      }
+      int cycle = (int) ((System.currentTimeMillis() / 1200L) & 0x7FFF);
+      int start = this.guidePage * GUIDE_PER_PAGE;
+      int end = Math.min(recipes.size(), start + GUIDE_PER_PAGE);
+      for (int i = start; i < end; i++) {
+         XuanhuanMachineBlock.Recipe r = recipes.get(i);
+         int rowY = gy + 22 + (i - start) * 24;
+         boolean rowHover = mouseX >= gx + 2 && mouseX < gx + 92 && mouseY >= rowY && mouseY < rowY + 22;
+         g.fill(gx + 2, rowY, gx + 92, rowY + 22, rowHover ? 0xFF363026 : 0xFF26231D);
+         if (rowHover) {
+            this.hoveredGuideRecipe = r;
+         }
+         List<ItemStack> pStacks = r.primaryStacks();
+         List<ItemStack> cStacks = r.catalystStacks();
+         List<ItemStack> oStacks = r.outputStacks();
+         ItemStack inA = pStacks.isEmpty() ? ItemStack.EMPTY : pStacks.get(cycle % pStacks.size());
+         ItemStack inB = cStacks.isEmpty() ? ItemStack.EMPTY : cStacks.get(cycle % cStacks.size());
+         ItemStack out = oStacks.isEmpty() ? ItemStack.EMPTY : oStacks.getFirst();
+
+         this.drawGuideIcon(g, inA, gx + 4, rowY + 3, mouseX, mouseY);
+         g.text(this.font, "+", gx + 22, rowY + 7, 0xFFAFA28B, false);
+         this.drawGuideIcon(g, inB, gx + 29, rowY + 3, mouseX, mouseY);
+         g.text(this.font, "->", gx + 47, rowY + 7, 0xFF8CC4A8, false);
+         this.drawGuideIcon(g, out, gx + 60, rowY + 3, mouseX, mouseY);
+      }
+      String pageStr = (this.guidePage + 1) + "/" + this.totalGuidePages();
+      g.text(this.font, pageStr, gx + (94 - this.font.width(pageStr)) / 2, gy + 149, 0xFFE5DAC2, false);
+   }
+
+   private void drawGuideIcon(GuiGraphicsExtractor g, ItemStack stack, int ix, int iy, int mouseX, int mouseY) {
+      if (stack.isEmpty()) return;
+      g.fill(ix - 1, iy - 1, ix + 17, iy + 17, 0xFF151310);
+      g.item(stack, ix, iy);
+      g.itemDecorations(this.font, stack, ix, iy);
+      if (mouseX >= ix && mouseX < ix + 16 && mouseY >= iy && mouseY < iy + 16) {
+         this.hoveredGuideStack = stack;
+      }
+   }
+
    private void drawTooltips(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+      if (!this.hoveredGuideStack.isEmpty()) {
+         g.setTooltipForNextFrame(this.font, this.hoveredGuideStack, mouseX, mouseY);
+         return;
+      }
+      if (this.hoveredGuideRecipe != null) {
+         List<Component> lines = new ArrayList<>();
+         lines.add(Component.translatable(this.hoveredGuideRecipe.noteKey()).withStyle(ChatFormatting.GOLD));
+         lines.add(Component.translatable("screen.earth_xuanxue.guide.req_field",
+               this.effectiveMinField(this.hoveredGuideRecipe)).withStyle(ChatFormatting.AQUA));
+         if (this.hoveredGuideRecipe.targetTempK() > 0) {
+            lines.add(Component.translatable("screen.earth_xuanxue.guide.req_temp",
+                  this.hoveredGuideRecipe.targetTempK()).withStyle(ChatFormatting.YELLOW));
+         }
+         g.setComponentTooltipForNextFrame(this.font, lines, mouseX, mouseY);
+         return;
+      }
+      if (this.isHovering(172, 4, 14, 12, mouseX, mouseY)) {
+         g.setComponentTooltipForNextFrame(this.font,
+               List.of(Component.translatable("screen.earth_xuanxue.guide.toggle").withStyle(ChatFormatting.YELLOW)),
+               mouseX, mouseY);
+         return;
+      }
       if (this.isHovering(7, 4, 48, 12, mouseX, mouseY)) {
          g.setComponentTooltipForNextFrame(
             this.font,

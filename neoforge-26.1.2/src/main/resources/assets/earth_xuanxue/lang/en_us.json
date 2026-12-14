@@ -1252,5 +1252,10 @@
   "screen.earth_xuanxue.technique.bigu": "Bigu Fasting: Slower hunger drain & steady metabolism",
   "screen.earth_xuanxue.breakthrough_pill_hint": " · Hold Right-Click with Breakthrough Pill to consume",
   "screen.earth_xuanxue.technique.talisman_art": "Talisman mana cost -23%~50% · Talisman Power +%s%% (+30%~+80%)",
-  "screen.earth_xuanxue.technique.array_art": "Qi Gathering Speed +%s%% (+31%~+85%) · Depletion -21%~50%"
+  "screen.earth_xuanxue.technique.array_art": "Qi Gathering Speed +%s%% (+31%~+85%) · Depletion -21%~50%",
+  "screen.earth_xuanxue.guide.toggle": "Toggle Machine Recipes",
+  "screen.earth_xuanxue.guide.title": "Machine Recipes",
+  "screen.earth_xuanxue.guide.empty": "No recipes",
+  "screen.earth_xuanxue.guide.req_field": "Min Qi Field: %s",
+  "screen.earth_xuanxue.guide.req_temp": "Target Temp: %s K"
 }

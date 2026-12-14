@@ -16,9 +16,9 @@ class XuanhuanStage10ComplianceTest {
 
     @Test
     void versionSyncedTo0111() throws IOException {
-        assertTrue(Files.readString(Path.of("build.gradle"), StandardCharsets.UTF_8).contains("version = '0.12.4'"));
+        assertTrue(Files.readString(Path.of("build.gradle"), StandardCharsets.UTF_8).contains("version = '0.12.5'"));
         assertTrue(Files.readString(Path.of("src/main/resources/META-INF/neoforge.mods.toml"), StandardCharsets.UTF_8)
-                .contains("version=\"0.12.4\""));
+                .contains("version=\"0.12.5\""));
     }
 
     @Test

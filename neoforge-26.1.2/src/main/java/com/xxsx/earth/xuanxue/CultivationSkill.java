@@ -1,6 +1,10 @@
 package com.xxsx.earth.xuanxue;
 
 import com.xxsx.earth.xuanxue.entity.ContractableSpiritBeastEntity;
+import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.animal.golem.AbstractGolem;
+import net.minecraft.world.entity.npc.villager.AbstractVillager;
+import net.minecraft.world.entity.player.Player;
 import com.xxsx.earth.xuanxue.particle.XuanhuanParticles;
 import java.util.HashSet;
 import java.util.List;
@@ -141,7 +145,7 @@ public final class CultivationSkill {
       Set<UUID> hit = new HashSet<>();
 
       for (LivingEntity target : level.getEntitiesOfClass(
-         LivingEntity.class, sweep, entity -> entity != player && entity.isAlive() && !(entity instanceof ContractableSpiritBeastEntity)
+         LivingEntity.class, sweep, entity -> isValidOffensiveTarget(player, entity)
       )) {
          Vec3 offset = target.getBoundingBox().getCenter().subtract(eye);
          double along = offset.dot(look);
@@ -261,7 +265,7 @@ public final class CultivationSkill {
       AABB sweepBox = player.getBoundingBox().expandTowards(look.scale(8.0)).inflate(1.25);
 
       for (LivingEntity target : level.getEntitiesOfClass(
-         LivingEntity.class, sweepBox, e -> e != player && e.isAlive() && !(e instanceof ContractableSpiritBeastEntity)
+         LivingEntity.class, sweepBox, e -> isValidOffensiveTarget(player, e)
       )) {
          Vec3 to = target.getBoundingBox().getCenter().subtract(eye);
          double dist = to.length();
@@ -340,5 +344,24 @@ public final class CultivationSkill {
       } else {
          return false;
       }
+   }
+
+   public static boolean isValidOffensiveTarget(Player caster, LivingEntity target) {
+      if (target == null || !target.isAlive() || target.isSpectator() || target == caster) {
+         return false;
+      }
+      if (target instanceof Player || target.isAlliedTo(caster)) {
+         return false;
+      }
+      if (target instanceof AbstractVillager || target instanceof AbstractGolem) {
+         return false;
+      }
+      if (target instanceof ContractableSpiritBeastEntity) {
+         return false;
+      }
+      if (target instanceof TamableAnimal tame && tame.isTame()) {
+         return false;
+      }
+      return true;
    }
 }

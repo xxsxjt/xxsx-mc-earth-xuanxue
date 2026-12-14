@@ -141,7 +141,7 @@ public class ElementalTalismanItem extends GuidedXuanhuanItem {
       Vec3 strikePos = player.getEyePosition().add(look.scale(6.0));
       AABB box = new AABB(BlockPos.containing(strikePos)).inflate(4.5);
       List<LivingEntity> targets = level.getEntitiesOfClass(
-         LivingEntity.class, box, e -> e != player && e.isAlive() && !e.isSpectator() && !(e instanceof ContractableSpiritBeastEntity)
+         LivingEntity.class, box, e -> CultivationSkill.isValidOffensiveTarget(player, e)
       );
       if (!targets.isEmpty()) {
          LivingEntity mainTarget = targets.getFirst();
@@ -222,7 +222,7 @@ public class ElementalTalismanItem extends GuidedXuanhuanItem {
       }).min(Comparator.comparingDouble(ex -> ex.distanceToSqr(player))).orElse(null);
       AABB areaBox = player.getBoundingBox().inflate(6.0);
       List<LivingEntity> areaTargets = level.getEntitiesOfClass(
-         LivingEntity.class, areaBox, ex -> ex != player && ex.isAlive() && !ex.isSpectator() && !(ex instanceof ContractableSpiritBeastEntity)
+         LivingEntity.class, areaBox, ex -> CultivationSkill.isValidOffensiveTarget(player, ex)
       );
       if (target != null && !areaTargets.contains(target)) {
          areaTargets.add(target);

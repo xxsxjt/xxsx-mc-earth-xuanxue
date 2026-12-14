@@ -23,7 +23,11 @@ import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
+import com.xxsx.earth.xuanxue.entity.ContractableSpiritBeastEntity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.animal.golem.AbstractGolem;
+import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -49,7 +53,7 @@ public class XuanhuanMachineBlockEntity extends BaseContainerBlockEntity impleme
 
    @Override
    public boolean canPlaceItemThroughFace(int index, ItemStack stack, @Nullable Direction direction) {
-      return direction != Direction.DOWN && index < 2;
+      return direction != Direction.DOWN && index < 2 && this.canPlaceItem(index, stack);
    }
 
    @Override
@@ -256,6 +260,7 @@ public class XuanhuanMachineBlockEntity extends BaseContainerBlockEntity impleme
             }
 
             machine.currentRecipeId = "";
+            XuanhuanLoreIntegration.clearMachineFault(machine);
             machine.finishTick(level, pos, state, changed);
          } else {
             XuanhuanMachineBlock.Recipe recipe = match.get();
@@ -343,6 +348,11 @@ public class XuanhuanMachineBlockEntity extends BaseContainerBlockEntity impleme
                   AABB blast = new AABB(pos).inflate(3.5);
 
                   for (LivingEntity entity : serverLevel.getEntitiesOfClass(LivingEntity.class, blast)) {
+                     if (entity instanceof AbstractVillager || entity instanceof AbstractGolem
+                        || entity instanceof ContractableSpiritBeastEntity
+                        || (entity instanceof TamableAnimal tame && tame.isTame())) {
+                        continue;
+                     }
                      entity.hurtServer(serverLevel, serverLevel.damageSources().magic(), 4.0F);
                   }
 

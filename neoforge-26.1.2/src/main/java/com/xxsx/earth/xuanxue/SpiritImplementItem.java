@@ -215,7 +215,7 @@ public class SpiritImplementItem extends GuidedXuanhuanItem {
             player.resetFallDistance();
 
             for (Entity entity : level.getEntities(player, player.getBoundingBox().expandTowards(look.scale(9.0)).inflate(3.5))) {
-               if (entity != player && entity instanceof LivingEntity mob && !(mob instanceof ContractableSpiritBeastEntity)) {
+               if (entity instanceof LivingEntity mob && CultivationSkill.isValidOffensiveTarget(player, mob)) {
                   Vec3 push = mob.position().subtract(origin).normalize().scale(0.95).add(0.0, 0.35, 0.0);
                   mob.push(push.x, push.y, push.z);
                   mob.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 80, 1, true, false, true));
@@ -231,7 +231,7 @@ public class SpiritImplementItem extends GuidedXuanhuanItem {
             player.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 200, 2, true, false, true));
 
             for (Entity entity : level.getEntities(player, player.getBoundingBox().inflate(5.0))) {
-               if (entity instanceof LivingEntity mob && !(mob instanceof ContractableSpiritBeastEntity)) {
+               if (entity instanceof LivingEntity mob && CultivationSkill.isValidOffensiveTarget(player, mob)) {
                   mob.hurtServer(level, level.damageSources().playerAttack(player), 8.0F);
                }
             }
