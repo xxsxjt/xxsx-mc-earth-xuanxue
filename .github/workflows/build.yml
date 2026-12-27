@@ -20,6 +20,11 @@ jobs:
           path: xuanxue
       - uses: actions/checkout@v4
         with:
+          repository: xxsxjt/xxsx-mc-earth-core
+          ref: main
+          path: earth_core
+      - uses: actions/checkout@v4
+        with:
           repository: xxsxjt/xxsx-mc-earth-lore
           ref: main
           path: earth_lore
@@ -30,16 +35,23 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.2.1'
+      - name: Build Earth Core dependency
+        working-directory: earth_core/neoforge-26.1.2
+        run: >
+          gradle build --no-daemon
+          -Dorg.gradle.java.installations.paths=$JAVA_HOME
       - name: Build Earth Lore dependency
         working-directory: earth_lore/neoforge-26.1.2
         run: >
           gradle build --no-daemon
+          -PearthCoreJar=${{ github.workspace }}/earth_core/neoforge-26.1.2/build/libs/earth-core-neoforge-26.1.2-beta.jar
           -PearthLoreJar=${{ github.workspace }}/earth_lore/neoforge-26.1.2/build/libs/earth-lore-neoforge-26.1.2-beta.jar
           -Dorg.gradle.java.installations.paths=$JAVA_HOME
       - name: Build & Test Earth Xuanxue
         working-directory: xuanxue/neoforge-26.1.2
         run: >
           gradle build --no-daemon
+          -PearthCoreJar=${{ github.workspace }}/earth_core/neoforge-26.1.2/build/libs/earth-core-neoforge-26.1.2-beta.jar
           -PearthLoreJar=${{ github.workspace }}/earth_lore/neoforge-26.1.2/build/libs/earth-lore-neoforge-26.1.2-beta.jar
           -Dorg.gradle.java.installations.paths=$JAVA_HOME
       - uses: actions/upload-artifact@v4
